@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cek TURN</title>
+<style>body{font:17px/1.5 system-ui,sans-serif;max-width:480px;margin:40px auto;padding:0 16px}</style></head>
+<body><h1>Cek TURN</h1><p id="hasil">Sedang mengecek, tunggu maksimal 15 detik…</p>
+<script src="config.js"></script>
+<script>
+(async () => {
+  const out = document.getElementById('hasil'), t = window.TR_TURN || {};
+  if (!t.username || !t.password) { out.textContent = '⚠️ config.js belum diisi username dan password.'; return; }
+  try {
+    const pc = new RTCPeerConnection({ iceServers: [{ urls: t.urls, username: t.username, credential: t.password }], iceTransportPolicy: 'relay' });
+    let done = false;
+    const finish = ok => { if (done) return; done = true; pc.close(); out.textContent = ok ? '✅ TURN aktif. Siap main dari jaringan mana pun.' : '❌ TURN tidak menjawab. Cek username, password, dan alamat di config.js, atau coba jaringan lain.'; };
+    pc.onicecandidate = e => { if (e.candidate && e.candidate.candidate.includes(' typ relay')) finish(true); };
+    pc.createDataChannel('cek');
+    await pc.setLocalDescription(await pc.createOffer());
+    setTimeout(() => finish(false), 15000);
+  } catch (e) { out.textContent = '❌ Pengaturan tidak valid: ' + e.message; }
+})();
+</script></body></html>
