@@ -2,8 +2,8 @@
    Isi dua baris username dan password dari dashboard ExpressTURN.
    Kalau dikosongkan, game memakai pengaturan bawaan PeerJS. */
 window.TR_TURN = {
-  username: '',
-  password: '',
+  username: '000000002114075151',
+  password: 'sCT+Fr4SmC2rxIcX9D7VN6Pg8XE=',
   // Samakan dengan alamat yang tertulis di dashboard-mu kalau berbeda.
   stun: 'stun:stun.expressturn.com:3478',
   urls: [
