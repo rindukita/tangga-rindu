@@ -279,6 +279,15 @@ body.has-photo{padding-top:calc(max(10px,env(safe-area-inset-top,0px)) + 62px)}
 dialog p+p,dialog .check+p{margin-top:10px}
 dialog .row{margin-top:16px}
 #bg .check{margin:8px 0}
+.photo-stage #ph-play{background:#0e0a27}
+#viewer video{display:block;width:100%;max-height:70dvh;margin:10px auto;border-radius:14px;background:#000}
+#chat{width:min(480px,calc(100% - 16px))}
+#chat-list{height:min(46dvh,380px);overflow:auto;display:flex;flex-direction:column;gap:6px;margin:0;padding:10px;list-style:none;border-radius:14px;background:#0e0a27}
+#chat-list li{max-width:85%;align-self:flex-start;padding:7px 11px;border-radius:14px;background:var(--panel2);white-space:pre-wrap;overflow-wrap:anywhere}
+#chat-list li.mine{align-self:flex-end;background:#ff7d9e40}
+#chat-list small{display:block;font-size:11px;font-weight:800;color:var(--muted)}
+#chat-form{display:flex;gap:8px;margin-top:10px}
+#chat-alert{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -305,7 +314,7 @@ dialog .row{margin-top:16px}
   <table>
     <tr><td>💬 😏 🎯 🤔</td><td>Pemain yang mendarat, dinilai lawannya. Beberapa kartu ditujukan ke lawan atau berdua; ikuti nama di kartu.</td></tr>
     <tr><td>🧠 Bersama</td><td>Semua pemain menjawab. Jawaban tulisan dibuka serempak, lalu masing-masing mengonfirmasi.</td></tr>
-    <tr><td>🐍 Hukuman</td><td>Dijawab lawan, dinilai pemain yang tergelincir.</td></tr>
+    <tr><td>🐍 Hukuman</td><td>Dijalankan pemain yang tergelincir, dinilai lawannya.</td></tr>
     <tr><td>💝 Hadiah</td><td>Umumnya diberikan lawan untuk pemain yang naik tangga.</td></tr>
   </table>
   <h3>Aturan</h3>
@@ -313,7 +322,7 @@ dialog .row{margin-top:16px}
     <li>Dadu 6 memberi giliran tambahan. Angka yang melewati 100 membuatmu mundur.</li>
     <li>Tiap pemain boleh mengganti kartu dua kali; sisanya tertulis di samping ♡. Pakai kalau pertanyaannya terasa tidak nyaman.</li>
     <li>Main berempat berarti dua pasangan. Semua berlomba sendiri-sendiri, dan “lawan” di kartu adalah pasanganmu.</li>
-    <li>Foto sekali lihat hilang begitu ditutup dan tidak disimpan di hosting. Penerima tetap bisa mengambil tangkapan layar, jadi kirim hanya yang kamu rela.</li>
+    <li>Kartu bisa dijawab dengan foto atau video (maksimal 30 detik). Foto dan video sekali lihat hilang begitu ditutup dan tidak disimpan di hosting. Penerima tetap bisa mengambil tangkapan layar, jadi kirim hanya yang kamu rela.</li>
   </ul>
 </template>
 
@@ -413,7 +422,8 @@ dialog .row{margin-top:16px}
         <button id="die" class="die" type="button" aria-label="Kocok dadu"></button>
         <div class="status"><p id="status" aria-live="polite"></p><p id="substatus"></p></div>
       </div>
-      <button id="btn-photo" class="btn btn-photo" type="button"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg>Kirim foto sekali lihat</button>
+      <button id="btn-photo" class="btn btn-photo" type="button"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg>Kirim foto / video sekali lihat</button>
+      <button id="btn-chat" class="btn btn-photo" type="button">💬 Chat</button>
       <div class="legend" aria-label="Jenis kotak">
         <span>💬 Obrolan</span><span>😏 Nakal manis</span><span>🎯 Tantangan</span><span>🤔 Pilih mana</span><span>🧠 Tebak bersama</span>
       </div>
@@ -441,6 +451,7 @@ dialog .row{margin-top:16px}
     <div id="pc-said" class="pc-answer" hidden></div>
     <div class="pc-actions">
       <p class="pc-hint" id="pc-wait" hidden style="border:0;padding:0;text-align:center"></p>
+      <button id="pc-media" class="btn" type="button">📷 Jawab dengan foto / video</button>
       <button id="pc-ready" class="btn btn-primary" type="button">Sudah kujawab ✓</button>
       <button id="pc-approve" class="btn btn-primary" type="button" hidden>Puas, lanjut ✓</button>
       <button id="pc-reject" class="btn" type="button" hidden>Belum puas, ulangi</button>
@@ -448,7 +459,8 @@ dialog .row{margin-top:16px}
       <button id="pc-force" class="btn" type="button" hidden></button>
     </div>
     <div class="pc-tools">
-      <button type="button" data-do="photo">Kirim foto</button>
+      <button type="button" data-do="chat">Chat</button>
+      <button type="button" data-do="photo">Foto/Video</button>
       <button type="button" data-do="restart">Restart</button>
       <button type="button" data-do="home">Home</button>
     </div>
@@ -470,6 +482,7 @@ dialog .row{margin-top:16px}
 
 <div class="topstack">
   <button id="inbox" class="btn inbox" type="button" hidden></button>
+  <button id="chat-alert" class="btn" type="button" style="background:#241a4a" hidden></button>
   <div id="toast" class="toast" role="status" hidden></div>
 </div>
 
@@ -496,25 +509,28 @@ dialog .row{margin-top:16px}
 </dialog>
 
 <dialog id="photo" aria-labelledby="ph-title">
-  <h2 id="ph-title">Foto sekali lihat</h2>
+  <h2 id="ph-title">Foto / video sekali lihat</h2>
   <div class="photo-stage">
-    <p id="ph-empty">Ambil foto dengan kamera atau pilih dari perangkatmu.</p>
+    <p id="ph-empty">Ambil foto, rekam video (maksimal 30 detik), atau pilih foto dari perangkatmu.</p>
     <video id="ph-video" playsinline muted hidden></video>
     <canvas id="ph-canvas" hidden></canvas>
+    <video id="ph-play" playsinline controls controlslist="nodownload" disablepictureinpicture hidden></video>
   </div>
   <fieldset id="ph-to" class="to-row" hidden></fieldset>
   <p id="ph-msg" class="msg" role="alert" hidden></p>
   <div class="row" id="ph-pick">
-    <button id="ph-cam" class="btn btn-primary" type="button">Buka kamera</button>
+    <button id="ph-cam" class="btn btn-primary" type="button">Ambil foto</button>
+    <button id="ph-vid" class="btn btn-primary" type="button">Rekam video</button>
     <button id="ph-file" class="btn" type="button">Pilih file foto</button>
   </div>
   <div class="row" id="ph-shoot" hidden>
     <button id="ph-snap" class="btn btn-primary" type="button">Jepret</button>
+    <button id="ph-rec" class="btn btn-primary" type="button" hidden>● Mulai rekam</button>
     <button id="ph-flip" class="btn" type="button">Balik kamera</button>
   </div>
   <div class="row" id="ph-send-row" hidden>
-    <button id="ph-send" class="btn btn-primary" type="button">Kirim foto</button>
-    <button id="ph-redo" class="btn" type="button">Ganti foto</button>
+    <button id="ph-send" class="btn btn-primary" type="button">Kirim</button>
+    <button id="ph-redo" class="btn" type="button">Ulangi</button>
   </div>
   <p class="fine" id="ph-fine"></p>
   <div class="row"><button id="ph-close" class="btn btn-ghost" type="button">Batal</button></div>
@@ -524,9 +540,17 @@ dialog .row{margin-top:16px}
 
 <dialog id="viewer" aria-labelledby="vw-title">
   <h2 id="vw-title"></h2>
-  <p class="fine">Begitu ditutup atau kamu pindah aplikasi, foto ini hilang.</p>
+  <p class="fine">Begitu ditutup atau kamu pindah aplikasi, kiriman ini hilang.</p>
   <canvas id="vw-canvas"></canvas>
+  <video id="vw-video" playsinline disablepictureinpicture hidden></video>
   <button id="vw-close" class="btn btn-primary" type="button">Tutup dan hapus</button>
+</dialog>
+
+<dialog id="chat" aria-labelledby="chat-title">
+  <h2 id="chat-title">Chat</h2>
+  <ul id="chat-list" aria-live="polite"></ul>
+  <form id="chat-form" autocomplete="off"><input id="chat-input" type="text" maxlength="500" placeholder="Tulis pesan…" enterkeyhint="send"><button class="btn btn-primary">Kirim</button></form>
+  <form method="dialog" class="row"><button class="btn btn-ghost">Tutup</button></form>
 </dialog>
 
 <div id="floaty" aria-hidden="true"></div>
@@ -884,26 +908,26 @@ const CARDS = {
     lawan('Naik tangga! {other} memberi {me} satu nilai penuh untuk sesuatu yang spesifik, dan alasannya.')
   ],
   oops: [
-    lawan('{me} tergelincir! {other} menirukan suara hewan pilihan {me}.'),
-    lawan('{me} tergelincir! {other} menceritakan kejadian paling memalukan yang dialaminya minggu ini.'),
-    lawan('{me} tergelincir! {me} memberi {other} nama panggilan konyol, dan {other} wajib menyahut selama tiga giliran.'),
-    lawan('{me} tergelincir! {other} mengaku satu kebiasaan buruk yang ingin diperbaiki demi {me}.'),
-    lawan('{me} tergelincir! {other} menari 10 detik di depan kamera, {me} yang memberi nilai.'),
-    lawan('{me} tergelincir! {other} bergaya sok misterius 10 detik, {me} wajib menebak ia sedang jadi apa.'),
-    lawan('{me} tergelincir! {other} menyanyikan lagu anak-anak dengan nada opera.'),
-    lawan('{me} tergelincir! {other} mengaku satu hal sepele yang pernah ia bohongi {me}.'),
-    lawan('{me} tergelincir! {other} meniru gaya {me} saat sedang kesal, dengan penuh kasih.'),
-    lawan('{me} tergelincir! {other} bicara dengan suara bayi selama dua kalimat.'),
-    lawan('{me} tergelincir! {other} menceritakan hal paling konyol yang pernah ia lakukan di sekolah.'),
-    lawan('{me} tergelincir! {other} memuji {me} dengan gaya iklan produk, 15 detik.'),
-    lawan('{me} tergelincir! {other} menunjukkan foto lama yang paling ia malu, sekilas.'),
-    lawan('{me} tergelincir! {other} mengerjakan 5 push-up atau squat dan melaporkannya ke {me}.'),
-    lawan('{me} tergelincir! {other} mengucapkan "aku sayang kamu" dengan aksen daerah pilihan {me}.'),
-    lawan('{me} tergelincir! {other} menjadi pelayan restoran selama 20 detik: menawari {me} menu imajiner.'),
-    lawan('{me} tergelincir! {other} menyebut tiga hal buruk dari dirinya, lalu tiga hal baik, ditutup tawa.'),
-    lawan('{me} tergelincir! {other} menirukan ekspresi {me} saat bangun tidur.'),
-    lawan('{me} tergelincir! {other} mengaku apa yang sebenarnya ia pikirkan saat {me} bicara panjang lebar.'),
-    lawan('{me} tergelincir! {other} membacakan chat terakhirnya dengan {me} dengan suara dramatis.')
+    '{me} tergelincir! {me} menirukan suara hewan pilihan {other}.',
+    '{me} tergelincir! {me} menceritakan kejadian paling memalukan yang dialaminya minggu ini.',
+    '{me} tergelincir! {other} memberi {me} nama panggilan konyol, dan {me} wajib menyahut selama tiga giliran.',
+    '{me} tergelincir! {me} mengaku satu kebiasaan buruk yang ingin diperbaiki demi {other}.',
+    '{me} tergelincir! {me} menari 10 detik di depan kamera, {other} yang memberi nilai.',
+    '{me} tergelincir! {me} bergaya sok misterius 10 detik, {other} wajib menebak {me} sedang jadi apa.',
+    '{me} tergelincir! {me} menyanyikan lagu anak-anak dengan nada opera.',
+    '{me} tergelincir! {me} mengaku satu hal sepele yang pernah dibohongkan kepada {other}.',
+    '{me} tergelincir! {me} meniru gaya {other} saat sedang kesal, dengan penuh kasih.',
+    '{me} tergelincir! {me} bicara dengan suara bayi selama dua kalimat.',
+    '{me} tergelincir! {me} menceritakan hal paling konyol yang pernah dilakukannya di sekolah.',
+    '{me} tergelincir! {me} memuji {other} dengan gaya iklan produk, 15 detik.',
+    '{me} tergelincir! {me} menunjukkan foto lama yang paling bikin malu, sekilas.',
+    '{me} tergelincir! {me} mengerjakan 5 push-up atau squat dan melaporkannya ke {other}.',
+    '{me} tergelincir! {me} mengucapkan "aku sayang kamu" dengan aksen daerah pilihan {other}.',
+    '{me} tergelincir! {me} menjadi pelayan restoran selama 20 detik: menawari {other} menu imajiner.',
+    '{me} tergelincir! {me} menyebut tiga hal buruk dari dirinya, lalu tiga hal baik, ditutup tawa.',
+    '{me} tergelincir! {me} menirukan ekspresi {other} saat bangun tidur.',
+    '{me} tergelincir! {me} mengaku apa yang sebenarnya dipikirkan saat {other} bicara panjang lebar.',
+    '{me} tergelincir! {me} membacakan chat terakhirnya dengan {other} dengan suara dramatis.'
   ]
 };
 
@@ -1068,7 +1092,7 @@ const snd = {
         this.a = makeAudio(new AC());
       }
       if (this.a.ctx.state === 'suspended') this.a.ctx.resume();
-      if (this.music) this.a.startMusic();
+      if (this.music && !this.hold) this.a.startMusic();
     } catch (e) { console.warn('Audio tidak tersedia', e); }
   },
   play(name, ...args) {
@@ -1077,7 +1101,8 @@ const snd = {
   },
   setMusic(on) { this.music = on; store.set('tr.music', on ? '1' : '0'); if (this.a) on ? this.a.startMusic() : this.a.stopMusic(); },
   setFx(on) { this.fx = on; store.set('tr.sfx', on ? '1' : '0'); },
-  duck(on) { if (this.a) this.a.duck(on); }
+  duck(on) { if (this.a) this.a.duck(on); },
+  quiet(on) { this.hold = on; if (this.a) on ? this.a.stopMusic() : (this.music && this.a.startMusic()); }
 };
 document.addEventListener('pointerdown', () => snd.unlock(), { capture: true });
 document.addEventListener('keydown', () => snd.unlock(), { capture: true });
@@ -1382,7 +1407,7 @@ function renderCard() {
   $('#pc-said').innerHTML = open.map(i => `<div class="pc-said"><small>Jawaban ${esc(nameOf(i))}</small>${esc(c.said[i])}</div>`).join('');
 
   const who = role === 'local' ? nameOf(actor) : '', left = S.players[canAnswer ? actor : c.owner].skips;
-  $('#pc-ready').hidden = $('#pc-skip').hidden = !canAnswer;
+  $('#pc-ready').hidden = $('#pc-skip').hidden = $('#pc-media').hidden = !canAnswer;
   $('#pc-approve').hidden = $('#pc-reject').hidden = !canJudge;
   $('#pc-skip').disabled = left < 1;
   $('#pc-skip').textContent = `Ganti kartu (${left})`;
@@ -1541,10 +1566,12 @@ function becomeHost(p) {
       const i = seats.findIndex((s, k) => k > 0 && s && s.conn === c);
       if (i > 0) onHostData(i, m);
     });
+    c.on('open', () => watch(c));
     c.on('close', () => dropGuest(c));
     c.on('error', () => { /* ditangani oleh close */ });
   });
 }
+function watch(c) { if (c.dataChannel) c.dataChannel.addEventListener('message', () => { c.seen = Date.now(); }); }
 function seatGuest(c, m) {
   const nm = cleanName(m.name) || 'Pemain', id = String(m.cid || '');
   const find = f => seats.findIndex((s, k) => k > 0 && f(s, k));
@@ -1593,10 +1620,10 @@ async function guestWantsRestart(by) {
 }
 
 /* --- pesan sosial: reaksi dan foto. Foto hanya lewat di memori, tidak pernah ditulis ke mana pun. --- */
-const SOCIAL = ['react', 'photo', 'got', 'seen'];
+const SOCIAL = ['react', 'chat', 'photo', 'got', 'seen'];
 function relay(from, m) {
   if (!S) return;
-  const to = m.t === 'react' ? S.players.map((_, i) => i).filter(i => i !== from) : [...new Set(Array.isArray(m.to) ? m.to : [])].filter(i => Number.isInteger(i) && i >= 0 && i < S.players.length && i !== from);
+  const to = m.t === 'react' || m.t === 'chat' ? S.players.map((_, i) => i).filter(i => i !== from) : [...new Set(Array.isArray(m.to) ? m.to : [])].filter(i => Number.isInteger(i) && i >= 0 && i < S.players.length && i !== from);
   for (const k of to) {
     const out = { ...m, from, to: [k] };
     if (k === 0) onSocial(out);
@@ -1608,10 +1635,11 @@ function onSocial(m) {
   if (!S) return;
   const p = S.players[m.from]; if (!p) return;
   if (m.t === 'react') { floatReact(String(m.e).slice(0, 4)); snd.play('react'); }
+  else if (m.t === 'chat') receiveChat(m.from, m.text);
   else if (m.t === 'photo') receivePhoto(m, p.name);
-  else if (m.t === 'got') toast(`Foto sampai di ${p.name}. Menunggu dibuka.`);
-  else if (m.t === 'seen') toast(`${p.name} sudah membuka fotomu.`);
-  else if (m.t === 'lost') toast(`Foto tidak terkirim, ${p.name} sedang terputus.`);
+  else if (m.t === 'got') toast(`Kiriman sampai di ${p.name}. Menunggu dibuka.`);
+  else if (m.t === 'seen') toast(`${p.name} sudah membuka kirimanmu.`);
+  else if (m.t === 'lost') toast(`Kiriman gagal, ${p.name} sedang terputus.`);
 }
 
 /* --- tamu --- */
@@ -1639,7 +1667,7 @@ async function linkGuest(g) {
     const fail = e => { clearTimeout(tm); kill(p); reject(e); };
     const tm = setTimeout(() => fail({ type: 'timeout' }), 15000);
     p.on('error', e => { if (!c.open) fail(e); });
-    c.on('open', () => { clearTimeout(tm); if (g !== gen) { kill(p); return reject({ type: 'gone' }); } c.seen = Date.now(); conn = c; c.send({ t: 'hello', name: myName, cid: myCid }); resolve(); });
+    c.on('open', () => { clearTimeout(tm); if (g !== gen) { kill(p); return reject({ type: 'gone' }); } c.seen = Date.now(); watch(c); conn = c; c.send({ t: 'hello', name: myName, cid: myCid }); resolve(); });
     c.on('data', m => { c.seen = Date.now(); if (conn === c && g === gen) onGuestData(m); });
     c.on('close', () => { if (conn === c && g === gen) onGuestClose(); });
     c.on('error', () => { /* ditangani oleh close */ });
@@ -1655,7 +1683,7 @@ function onGuestData(m) {
     ingest(m.s, first); saveSession();
   }
   else if (m.t === 'lobby') { me = m.you; netMsg = ''; retry = 0; needSync = false; size = m.seats.length; seats = m.seats.map(n => n && { name: n }); renderWait(); }
-  else if (['react', 'photo', 'got', 'seen', 'lost'].includes(m.t)) onSocial(m);
+  else if (['react', 'chat', 'photo', 'got', 'seen', 'lost'].includes(m.t)) onSocial(m);
   else if (m.t === 'note') toast(String(m.text).slice(0, 120));
   else if (m.t === 'full') kicked('Ruangan itu sudah penuh.');
   else if (m.t === 'bye') kicked('Pembuat ruangan menutup ruangan ini.');
@@ -1759,7 +1787,7 @@ function renderWait() {
 function startUI() {
   $('#room-code').textContent = roomCode;
   $('#btn-room').hidden = role === 'local';
-  $('#reacts').hidden = role === 'local';
+  $('#reacts').hidden = $('#btn-chat').hidden = $('[data-do=chat]').hidden = role === 'local';
   lastNeed = ''; shownCardId = 0; shownWin = false;
   show('game'); buildBoard(); bg.enter();
 }
@@ -1774,7 +1802,7 @@ function leave(keep) {
   gen++;
   cleanupNet(); if (!keep) tab.set(null);
   S = null; role = null; me = null; seats = []; pending = false; needSync = false; linking = false; retry = 0; gen2(); lastSeq = 0; shownCardId = 0; shownWin = false; lastNeed = '';
-  closePhoto(); inbox.length = 0; renderInbox(); closeViewer(); if ($('#confirm').open) $('#confirm').close('');
+  closePhoto(); resetChat(); inbox.length = 0; renderInbox(); closeViewer(); if ($('#confirm').open) $('#confirm').close('');
   els.banner.hidden = true; els.sheet.hidden = true; els.over.hidden = true; snd.duck(false); bg.exit(); lobbyMsg(''); show('lobby'); scrollTo(0, 0);
   history.replaceState(null, '', location.pathname);
 }
@@ -1801,45 +1829,81 @@ async function copyText(t, btn, ok) {
 /* ================= FOTO SEKALI LIHAT =================
    Foto digambar ulang ke kanvas (membuang lokasi/EXIF), dikirim lewat sambungan antar-browser,
    dan hanya hidup di memori penerima sampai ditutup. */
-const MAX_SIDE = 1280, MAX_BYTES = 4e6;
+const MAX_SIDE = 1280, MAX_BYTES = 8e6, MAX_SEC = 30;
 const inbox = [];
 let cam = null, camReq = 0, facing = 'user', shot = null, viewing = false;
+let camMode = 'photo', rec = null, recTm = null, forCard = null, playURL = null, viewURL = null;
 const ph = id => $('#ph-' + id);
 function phStep(step) {   // 'pick' | 'cam' | 'send'
+  const video = !!shot && shot.kind === 'video';
   ph('pick').hidden = step !== 'pick'; ph('shoot').hidden = step !== 'cam'; ph('send-row').hidden = step !== 'send';
-  ph('empty').hidden = step !== 'pick'; ph('video').hidden = step !== 'cam'; ph('canvas').hidden = step !== 'send';
+  ph('empty').hidden = step !== 'pick'; ph('video').hidden = step !== 'cam';
+  ph('canvas').hidden = step !== 'send' || video; ph('play').hidden = step !== 'send' || !video;
   ph('to').hidden = step !== 'send';
+  ph('snap').hidden = camMode !== 'photo'; ph('rec').hidden = camMode !== 'video';
 }
 function phMsg(t) { ph('msg').hidden = !t; ph('msg').textContent = t || ''; }
-function stopCam() { camReq++; if (cam) cam.getTracks().forEach(t => t.stop()); cam = null; ph('video').srcObject = null; }
-function dropShot() { shot = null; const c = ph('canvas'); c.width = c.height = 0; ph('input').value = ph('input-cam').value = ''; }
-function openPhoto() {
+function stopCam() {
+  camReq++; clearInterval(recTm);
+  const r = rec; rec = null; if (r && r.state !== 'inactive') r.stop();   // rekaman yang dibatalkan dibuang
+  if (cam) cam.getTracks().forEach(t => t.stop()); cam = null; ph('video').srcObject = null;
+  ph('rec').textContent = '● Mulai rekam'; ph('flip').disabled = false;
+  if (!viewing) snd.quiet(false);
+}
+function dropShot() {
+  shot = null; const c = ph('canvas'); c.width = c.height = 0; ph('input').value = ph('input-cam').value = '';
+  const v = ph('play'); v.pause(); v.removeAttribute('src'); v.load(); if (playURL) URL.revokeObjectURL(playURL); playURL = null;
+}
+function toggleRec() {
+  if (rec) { if (rec.state === 'recording') rec.stop(); return; }
+  if (!cam) return;
+  const type = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t));
+  if (!type) { phMsg('Browser ini belum bisa merekam video. Coba Chrome atau Safari versi terbaru.'); return; }
+  const chunks = [], r = new MediaRecorder(cam, { mimeType: type, videoBitsPerSecond: 800000, audioBitsPerSecond: 64000 });
+  r.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  r.onstop = async () => {
+    if (rec !== r) return;
+    rec = null; stopCam();
+    const mime = type.split(';')[0], blob = new Blob(chunks, { type: mime });
+    if (!blob.size || blob.size > MAX_BYTES) { phStep('pick'); phMsg('Video gagal direkam atau terlalu besar. Coba lagi, lebih singkat.'); return; }
+    shot = { buf: await blob.arrayBuffer(), mime, kind: 'video' };
+    playURL = URL.createObjectURL(blob); ph('play').src = playURL; phStep('send');
+  };
+  rec = r; r.start(1000); ph('flip').disabled = true;
+  const end = Date.now() + MAX_SEC * 1000;
+  const show = () => { const left = Math.ceil((end - Date.now()) / 1000); ph('rec').textContent = `■ Berhenti (${Math.max(0, left)} dtk)`; if (left <= 0 && r.state === 'recording') r.stop(); };
+  show(); recTm = setInterval(show, 250);
+}
+function openPhoto(fromCard) {
   if (!S) return;
-  dropShot(); phMsg(''); phStep('pick');
+  forCard = fromCard === true && S.card ? S.card.id : null;
+  dropShot(); phMsg(''); camMode = 'photo'; phStep('pick');
   const online = i => role === 'local' || (S.players[i].on && (role === 'host' || !!conn));
   const list = S.players.map((_, i) => i).filter(i => i !== me);
-  const pref = role === 'local' ? rival(S.turn) : rival(me), first = online(pref) ? pref : list.find(online);
+  const actor = role === 'local' ? (waitingFor()[0] ?? S.turn) : me;
+  const judge = forCard ? S.card.judge.find(i => i !== actor) : undefined;
+  const pref = judge ?? rival(actor), first = online(pref) ? pref : list.find(online);
   ph('to').innerHTML = '<legend>Kirim ke</legend>' + list.map(i => `<label><input type="radio" name="phto" value="${i}" ${i === first ? 'checked' : ''} ${online(i) ? '' : 'disabled'}>${esc(nameOf(i))}</label>`).join('')
     + (list.length > 1 && role !== 'local' ? '<label><input type="radio" name="phto" value="all">Semua</label>' : '');
-  ph('fine').textContent = role === 'local' ? 'Foto hanya ada di memori perangkat ini dan hilang setelah dilihat.'
-    : S.players.length > 2 ? 'Foto dikirim antar perangkat lewat pembuat ruangan, tanpa disimpan di hosting. Hilang setelah penerima menutupnya, tapi tangkapan layar tidak bisa dicegah.'
-      : 'Foto dikirim langsung antar perangkat, tanpa disimpan di hosting. Hilang setelah penerima menutupnya, tapi tangkapan layar tidak bisa dicegah.';
+  ph('fine').textContent = role === 'local' ? 'Kiriman hanya ada di memori perangkat ini dan hilang setelah dilihat.'
+    : S.players.length > 2 ? 'Dikirim antar perangkat lewat pembuat ruangan, tanpa disimpan di hosting. Hilang setelah penerima menutupnya, tapi tangkapan layar tidak bisa dicegah.'
+      : 'Dikirim langsung antar perangkat, tanpa disimpan di hosting. Hilang setelah penerima menutupnya, tapi tangkapan layar tidak bisa dicegah.';
   $('#photo').showModal();
 }
 function closePhoto() { stopCam(); dropShot(); if ($('#photo').open) $('#photo').close(); }
-async function openCam() {
-  stopCam(); phMsg('');
+async function openCam(mode = camMode) {
+  stopCam(); phMsg(''); camMode = mode;
   const req = camReq;
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { ph('input-cam').click(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { if (mode === 'photo') ph('input-cam').click(); else phMsg('Browser ini belum bisa merekam video.'); return; }
   try {
-    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: mode === 'video' ? 640 : 1280 }, height: { ideal: mode === 'video' ? 480 : 960 } }, audio: mode === 'video' });
     if (req !== camReq || !$('#photo').open) { st.getTracks().forEach(t => t.stop()); return; }
-    cam = st; const v = ph('video');
+    cam = st; if (mode === 'video') snd.quiet(true); const v = ph('video');
     v.classList.toggle('front', facing === 'user'); v.srcObject = st; phStep('cam'); await v.play();
   } catch (e) {
     if (req !== camReq) return;
     phStep('pick');
-    phMsg(e.name === 'NotAllowedError' ? 'Izin kamera ditolak. Izinkan kamera di pengaturan browser, atau pilih file foto.' : e.name === 'NotFoundError' ? 'Kamera tidak ditemukan. Pilih file foto saja.' : 'Kamera tidak bisa dibuka. Tutup aplikasi lain yang memakainya, atau pilih file foto.');
+    phMsg(e.name === 'NotAllowedError' ? 'Izin kamera atau mikrofon ditolak. Izinkan di pengaturan browser.' : e.name === 'NotFoundError' ? 'Kamera tidak ditemukan. Pilih file foto saja.' : 'Kamera tidak bisa dibuka. Tutup aplikasi lain yang memakainya, atau pilih file foto.');
   }
 }
 /* gambar sumber ke kanvas pratinjau, lalu jadikan JPEG */
@@ -1850,7 +1914,7 @@ async function takeShot(src, w, h) {
   stopCam();
   const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
   if (!blob) throw new Error('toBlob');
-  shot = await blob.arrayBuffer(); phStep('send');
+  shot = { buf: await blob.arrayBuffer(), mime: 'image/jpeg', kind: 'photo' }; phStep('send');
 }
 async function loadImage(blob) {
   const url = URL.createObjectURL(blob), img = new Image();
@@ -1868,19 +1932,27 @@ function sendShot() {
   if (!sel || sel.disabled) { phMsg('Belum ada pemain lain yang tersambung.'); return; }
   const to = sel.value === 'all' ? S.players.map((_, i) => i).filter(i => i !== me && S.players[i].on) : [Number(sel.value)];
   if (!to.length) { phMsg('Belum ada pemain lain yang tersambung.'); return; }
-  if (role === 'local') { inbox.push({ buf: shot, title: `Foto untuk ${nameOf(to[0])}`, label: `Foto untuk ${nameOf(to[0])}, ketuk untuk buka` }); renderInbox(); }
+  const { buf, mime, kind } = shot, word = kind === 'video' ? 'Video' : 'Foto';
+  if (role === 'local') { inbox.push({ buf, mime, kind, title: `${word} untuk ${nameOf(to[0])}`, label: `${word} untuk ${nameOf(to[0])}, ketuk untuk buka` }); renderInbox(); }
   else {
-    toast('Mengirim foto…');
-    if (!social({ t: 'photo', id: rid(), to, buf: shot })) { phMsg('Sambungan sedang terputus. Foto belum terkirim, coba lagi sebentar.'); return; }
+    toast(`Mengirim ${word.toLowerCase()}…`);
+    if (!social({ t: 'photo', id: rid(), to, buf, mime, kind })) { phMsg('Sambungan sedang terputus. Belum terkirim, coba lagi sebentar.'); return; }
   }
-  closePhoto();
+  const card = forCard; closePhoto();
+  // dikirim dari kartu: langsung tandai sudah menjawab
+  if (card && S.card && S.card.id === card && S.card.stage === 'answer') {
+    const typed = $('#pc-input').value.trim();
+    dispatch({ t: 'ready', text: role === 'local' ? '' : (typed ? typed + ' ' : '') + `(dijawab dengan ${word.toLowerCase()})` });
+  }
 }
 function receivePhoto(m, from) {
   const buf = m.buf instanceof ArrayBuffer ? m.buf : ArrayBuffer.isView(m.buf) ? m.buf.slice().buffer : null;
-  if (!buf || !buf.byteLength || buf.byteLength > MAX_BYTES || inbox.length >= 12) return;
-  inbox.push({ buf, id: m.id, from: m.from, title: `Foto dari ${from}`, label: `Foto dari ${from}, ketuk untuk buka` });
+  if (!buf || !buf.byteLength || buf.byteLength > MAX_BYTES || inbox.length >= 6) return;
+  const kind = m.kind === 'video' ? 'video' : 'photo', word = kind === 'video' ? 'Video' : 'Foto';
+  const mime = kind === 'photo' ? 'image/jpeg' : m.mime === 'video/webm' ? 'video/webm' : 'video/mp4';
+  inbox.push({ buf, mime, kind, id: m.id, from: m.from, title: `${word} dari ${from}`, label: `${word} dari ${from}, ketuk untuk buka` });
   social({ t: 'got', id: m.id, to: [m.from] });
-  snd.play('join'); notify(`${from} mengirim foto sekali lihat.`); renderInbox();
+  snd.play('join'); notify(`${from} mengirim ${word.toLowerCase()} sekali lihat.`); renderInbox();
 }
 function renderInbox() {
   const b = $('#inbox'); b.hidden = !inbox.length || viewing; document.body.classList.toggle('has-photo', !b.hidden);
@@ -1890,16 +1962,63 @@ async function openViewer() {
   const it = inbox.shift(); if (!it) return;
   viewing = true; renderInbox();
   try {
-    const img = await loadImage(new Blob([it.buf], { type: 'image/jpeg' })), c = $('#vw-canvas');
+    const c = $('#vw-canvas'), v = $('#vw-video'), blob = new Blob([it.buf], { type: it.mime });
+    const video = it.kind === 'video';
+    c.hidden = video; v.hidden = !video;
+    if (video) { snd.quiet(true); viewURL = URL.createObjectURL(blob); v.src = viewURL; }
+    else { const img = await loadImage(blob); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0); }
     it.buf = null;
-    c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext('2d').drawImage(img, 0, 0);
-    $('#vw-title').textContent = it.title; $('#viewer').showModal();
+    $('#vw-title').textContent = it.title + (video ? ' (ketuk video untuk putar ulang)' : ''); $('#viewer').showModal();
+    if (video) v.play().catch(() => { /* diputar lewat ketukan */ });
     if (it.id) social({ t: 'seen', id: it.id, to: [it.from] });
-  } catch { viewing = false; toast('Foto rusak saat dikirim. Minta dikirim ulang.'); renderInbox(); }
+  } catch { viewing = false; toast('Kiriman rusak. Minta dikirim ulang.'); renderInbox(); }
 }
 function closeViewer() { if ($('#viewer').open) $('#viewer').close(); }
-$('#viewer').addEventListener('close', () => { const c = $('#vw-canvas'); c.width = c.height = 0; viewing = false; renderInbox(); });
+$('#viewer').addEventListener('close', () => {
+  const c = $('#vw-canvas'); c.width = c.height = 0;
+  const v = $('#vw-video'); v.pause(); v.removeAttribute('src'); v.load(); if (viewURL) URL.revokeObjectURL(viewURL); viewURL = null;
+  viewing = false; snd.quiet(false); renderInbox();
+});
 $('#viewer').addEventListener('contextmenu', e => e.preventDefault());
+$('#vw-video').addEventListener('click', e => { const v = e.currentTarget; v.paused ? v.play().catch(() => {}) : v.pause(); });
+
+/* ================= CHAT (hanya di memori, hilang saat halaman ditutup) ================= */
+let chats = [], unread = 0;
+function renderChat() {
+  const list = $('#chat-list');
+  list.textContent = '';
+  for (const c of chats) {
+    const li = document.createElement('li'), who = document.createElement('small');
+    li.className = c.from === me ? 'mine' : ''; who.textContent = `${c.name} · ${c.at}`;
+    li.append(who, c.text); list.append(li);
+  }
+  list.scrollTop = list.scrollHeight;
+  const label = '💬 Chat' + (unread ? ` (${unread} baru)` : '');
+  $('#btn-chat').textContent = label; $('[data-do=chat]').textContent = unread ? `Chat (${unread})` : 'Chat';
+}
+function addChat(from, text) {
+  chats.push({ from, name: nameOf(from), text, at: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) });
+  if (chats.length > 200) chats.shift();
+}
+function receiveChat(from, raw) {
+  const text = String(raw || '').slice(0, 500).trim(); if (!text) return;
+  addChat(from, text);
+  if (!$('#chat').open) { unread++; const a = $('#chat-alert'); a.textContent = `💬 ${nameOf(from)}: ${text}`; a.hidden = false; }
+  renderChat(); snd.play('react'); notify(`${nameOf(from)}: ${text}`);
+}
+function openChat() {
+  if (!S || role === 'local') return;
+  unread = 0; $('#chat-alert').hidden = true; $('#chat').showModal(); renderChat();
+}
+function resetChat() { chats = []; unread = 0; $('#chat-alert').hidden = true; if ($('#chat').open) $('#chat').close(); renderChat(); }
+function sendChat(e) {
+  e.preventDefault();
+  const input = $('#chat-input'), text = input.value.trim();
+  if (!text || !S) return;
+  const online = role === 'host' ? S.players.some((p, i) => i && p.on) : !!conn;
+  if (!online || !social({ t: 'chat', text })) { toast('Pasanganmu sedang terputus. Pesan belum terkirim.'); return; }
+  addChat(me, text); input.value = ''; renderChat();
+}
 
 /* ================= BERJALAN DI BELAKANG LAYAR =================
    Audio nyaris senyap + Media Session membuat browser tidak membekukan tab,
@@ -1978,7 +2097,7 @@ on('#pc-approve', 'click', () => { snd.play('good'); dispatch({ t: 'approve' });
 on('#pc-reject', 'click', () => { snd.play('nope'); dispatch({ t: 'reject' }); });
 on('#pc-skip', 'click', () => dispatch({ t: 'skip' }));
 on('#pc-force', 'click', hostForce);
-on('.pc-tools', 'click', e => { const b = e.target.closest('[data-do]'); if (b) ({ photo: openPhoto, restart: askRestart, home: goHome })[b.dataset.do](); });
+on('.pc-tools', 'click', e => { const b = e.target.closest('[data-do]'); if (b) ({ chat: openChat, photo: openPhoto, restart: askRestart, home: goHome })[b.dataset.do](); });
 on('#btn-again', 'click', () => dispatch({ t: 'again' }));
 on('#btn-quit', 'click', goHome);
 on('#btn-home', 'click', goHome);
@@ -1988,11 +2107,17 @@ on('#btn-bg', 'click', () => { renderBg(); $('#bg').showModal(); });
 on('#bg-on', 'change', e => { bg.set(e.target.checked); renderBg(); });
 on('#bg-notif', 'click', async () => { try { await Notification.requestPermission(); } catch (e) { /* abaikan */ } renderBg(); });
 on('#btn-photo', 'click', openPhoto);
-on('#ph-cam', 'click', openCam);
+on('#ph-cam', 'click', () => openCam('photo'));
+on('#ph-vid', 'click', () => openCam('video'));
+on('#ph-rec', 'click', toggleRec);
+on('#pc-media', 'click', () => openPhoto(true));
+on('#btn-chat', 'click', openChat);
+on('#chat-alert', 'click', openChat);
+on('#chat-form', 'submit', sendChat);
 on('#ph-file', 'click', () => ph('input').click());
 on('#ph-input', 'change', pickFile);
 on('#ph-input-cam', 'change', pickFile);
-on('#ph-flip', 'click', () => { facing = facing === 'user' ? 'environment' : 'user'; openCam(); });
+on('#ph-flip', 'click', () => { facing = facing === 'user' ? 'environment' : 'user'; openCam(camMode); });
 on('#ph-snap', 'click', () => { const v = ph('video'); if (v.videoWidth) takeShot(v, v.videoWidth, v.videoHeight).catch(() => { phStep('pick'); phMsg('Foto gagal diambil. Coba lagi.'); }); });
 on('#ph-redo', 'click', () => { dropShot(); phMsg(''); phStep('pick'); });
 on('#ph-send', 'click', sendShot);
