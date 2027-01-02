@@ -288,6 +288,46 @@ dialog .row{margin-top:16px}
 #chat-list small{display:block;font-size:11px;font-weight:800;color:var(--muted)}
 #chat-form{display:flex;gap:8px;margin-top:10px}
 #chat-alert{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* tombol pengaturan dan baris aksi */
+.gear{min-height:44px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel);cursor:pointer;font-weight:800;font-size:14px;white-space:nowrap}
+.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.actions .btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 6px;font-size:14px;width:100%}
+.actions .btn svg{width:20px;height:20px;flex:none}
+.actions.local{grid-template-columns:1fr}
+.pick{position:fixed;z-index:35;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom,0px));width:min(480px,calc(100% - 20px));display:grid;gap:8px;padding:12px;border-radius:18px;border:1.5px solid var(--amber);background:#241a4a;box-shadow:0 -8px 30px #0009}
+.players.four .pl b{white-space:normal;line-height:1.2;overflow-wrap:anywhere}
+.pick p{font-weight:800}
+.pick button{text-align:left;display:grid;gap:2px;border-left:7px solid var(--c)}
+.pick small{font-weight:600;color:var(--muted)}
+#settings{width:min(480px,calc(100% - 20px))}
+#settings .tools{grid-template-columns:repeat(3,1fr);margin:0 0 12px}
+#settings h3{font-size:14px;color:var(--amber);margin:14px 0 6px}
+#settings .chip{width:100%}
+#settings .legend{justify-content:flex-start}
+.teams-note{font-size:13px;color:var(--muted);text-align:center}
+.seg.win-rule{margin-top:0}
+.right>.pick{order:3}.right>.actions{order:4}
+@media(min-width:880px){.right>*{order:0}#settings .tools{grid-template-columns:repeat(3,1fr)}}
+/* bidak karakter */
+.av{width:30px;height:36px;flex:none;display:block}
+.av-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+.name-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.name-row button{width:54px;height:54px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel2);cursor:pointer;display:grid;place-items:center;padding:0}
+.pl .dot{background:#fff4ee;border:3px solid var(--c);overflow:hidden;width:44px;height:44px}
+.pl .dot .av{width:36px;height:40px;margin-top:4px}
+.players.four .dot{width:40px;height:40px}
+.players.four .dot .av{width:32px;height:36px}
+.seat{display:flex;gap:6px;align-items:center;justify-content:center}
+.token .bob{transform-origin:0 14px}
+.token.active .bob{animation:hop 1.1s ease-in-out infinite}
+@keyframes hop{35%{transform:translateY(-5px) scale(.97,1.05)}70%{transform:translateY(0) scale(1.06,.94)}}
+.token.active .ring{fill:none}
+#avatar{width:min(420px,calc(100% - 20px))}
+#av-big{width:110px;height:132px;margin:0 auto}
+.av-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.av-grid button{display:grid;justify-items:center;gap:2px;padding:6px 2px;border-radius:14px;border:1.5px solid var(--line);background:var(--panel);cursor:pointer;font-size:11px;font-weight:800}
+.av-grid button[aria-pressed="true"]{border-color:var(--amber);background:var(--panel2);box-shadow:0 0 0 2px var(--amber)}
+.sw{height:42px;border-radius:12px;background:var(--c)!important}
 </style>
 </head>
 <body>
@@ -304,25 +344,37 @@ dialog .row{margin-top:16px}
 <template id="tpl-how">
   <h3>Tata cara</h3>
   <ol>
-    <li>Pilih 2 atau 4 pemain, isi nama, lalu buat ruangan. Kirim kodenya, dan pemain lain masuk dari perangkat masing-masing. Bisa juga bergantian di satu perangkat.</li>
+    <li>Pilih 2 atau 4 pemain, isi nama, pilih bidak karaktermu, lalu buat ruangan. Kirim kodenya, dan pemain lain masuk dari perangkat masing-masing. Bisa juga bergantian di satu perangkat.</li>
     <li>Saat giliranmu, ketuk dadu. Bidakmu melangkah dari kotak 1 menuju kotak 100.</li>
     <li>Berhenti di kotak bergambar, ujung tangga, atau mulut ular berarti kartu terbuka. <b>Nama di atas kartu adalah orang yang menjawab.</b></li>
     <li>Setelah menjawab, tekan <b>Sudah kujawab</b>. Penilai menekan <b>Puas</b> untuk lanjut atau <b>Belum puas</b> supaya dijawab lagi.</li>
-    <li>Yang pertama tepat di kotak 100 menang dan memilih satu hadiah.</li>
+    <li>Yang lebih dulu tepat di kotak 100 menang dan memilih satu hadiah.</li>
   </ol>
+  <h3>Tendang lawan</h3>
+  <ul>
+    <li>Kalau bidakmu berhenti di kotak yang ditempati bidak lawan, bidak lawan <b>kembali ke kotak 1</b>. Berlaku untuk 2 dan 4 pemain.</li>
+    <li>Yang dihitung hanya tempat berhenti (termasuk setelah naik tangga atau turun ular), bukan yang dilewati. Kotak 1 aman.</li>
+    <li>Rekan setim tidak saling menendang.</li>
+  </ul>
+  <h3>Kerja sama (4 pemain)</h3>
+  <ul>
+    <li>Dua tim: 🌹 Tim Mawar dan 🌊 Tim Laut. Giliran selang-seling antar tim.</li>
+    <li><b>Oper dadu:</b> setelah mengocok, pilih mau menjalankan bidakmu atau bidak rekanmu. Rundingkan untuk menendang lawan, mengejar tangga, atau menghindari ular.</li>
+    <li>Mode singkat: satu bidak tim sampai kotak 100 sudah menang. Mode panjang: kedua bidak harus sampai; yang sudah sampai membantu dengan mengoper dadunya.</li>
+    <li>Kartu 4 pemain berbeda dari kartu 2 pemain.</li>
+  </ul>
   <h3>Siapa yang menjawab</h3>
-  <table>
-    <tr><td>💬 😏 🎯 🤔</td><td>Pemain yang mendarat, dinilai lawannya. Beberapa kartu ditujukan ke lawan atau berdua; ikuti nama di kartu.</td></tr>
-    <tr><td>🧠 Bersama</td><td>Semua pemain menjawab. Jawaban tulisan dibuka serempak, lalu masing-masing mengonfirmasi.</td></tr>
-    <tr><td>🐍 Hukuman</td><td>Dijalankan pemain yang tergelincir, dinilai lawannya.</td></tr>
-    <tr><td>💝 Hadiah</td><td>Umumnya diberikan lawan untuk pemain yang naik tangga.</td></tr>
-  </table>
+  <ul>
+    <li><b>Nama di atas kartu adalah orang yang menjawab</b>, dan daftar di bawahnya menunjukkan siapa yang menilai.</li>
+    <li>2 pemain: lawan mainmu yang menilai. 4 pemain: kartu tim dinilai tim lawan.</li>
+    <li>🐍 Hukuman dijalankan oleh pemilik bidak yang tergelincir.</li>
+  </ul>
   <h3>Aturan</h3>
   <ul>
     <li>Dadu 6 memberi giliran tambahan. Angka yang melewati 100 membuatmu mundur.</li>
-    <li>Tiap pemain boleh mengganti kartu dua kali; sisanya tertulis di samping ♡. Pakai kalau pertanyaannya terasa tidak nyaman.</li>
-    <li>Main berempat berarti dua pasangan. Semua berlomba sendiri-sendiri, dan “lawan” di kartu adalah pasanganmu.</li>
-    <li>Kartu bisa dijawab dengan foto atau video (maksimal 30 detik). Foto dan video sekali lihat hilang begitu ditutup dan tidak disimpan di hosting. Penerima tetap bisa mengambil tangkapan layar, jadi kirim hanya yang kamu rela.</li>
+    <li>Tiap pemain boleh mengganti kartu dua kali; sisanya tertulis di samping ♡.</li>
+    <li>Kartu bisa dijawab dengan foto atau video (maksimal 30 detik). Kiriman sekali lihat hilang begitu ditutup dan tidak disimpan di hosting. Penerima tetap bisa mengambil tangkapan layar, jadi kirim hanya yang kamu rela.</li>
+    <li>Tombol ⚙️ Pengaturan berisi Home, Restart, Musik, Efek, Latar, Aturan, kode ruangan, dan jejak permainan.</li>
   </ul>
 </template>
 
@@ -332,7 +384,7 @@ dialog .row{margin-top:16px}
   <div class="hero">
     <p class="eyebrow">untuk hati yang berjauhan</p>
     <h1>Tangga <span>Rindu</span></h1>
-    <p class="lead">Ular tangga dengan kartu obrolan, tantangan kecil, dan sedikit nakal. Main berdua atau berempat sambil telepon, sejauh apa pun kalian.</p>
+    <p class="lead">Ular tangga dengan kartu obrolan, tantangan kecil, dan sedikit nakal. Main berdua atau dua tim sambil telepon, sejauh apa pun kalian.</p>
     <a class="btn jump" href="#form-lobby">Langsung main ↓</a>
   </div>
   <div id="resume" class="resume" hidden>
@@ -349,9 +401,14 @@ dialog .row{margin-top:16px}
   <form id="form-lobby" class="card-panel" autocomplete="off">
     <label for="in-name">Nama panggilanmu</label>
     <input id="in-name" type="text" maxlength="14" placeholder="mis. Sayang" required>
+    <button id="av-self" class="btn av-btn" type="button" data-av="self"></button>
     <fieldset class="seg" aria-label="Jumlah pemain di ruangan">
-      <label><input type="radio" name="size" value="2" checked>2 pemain<small>satu pasangan</small></label>
-      <label><input type="radio" name="size" value="4">4 pemain<small>dua pasangan</small></label>
+      <label><input type="radio" name="size" value="2" checked>2 pemain<small>saling lawan</small></label>
+      <label><input type="radio" name="size" value="4">4 pemain<small>tim lawan tim</small></label>
+    </fieldset>
+    <fieldset class="seg win-rule" id="win-online" aria-label="Syarat menang tim" hidden>
+      <label><input type="radio" name="win" value="one" checked>Singkat<small>satu bidak tim sampai</small></label>
+      <label><input type="radio" name="win" value="both">Panjang<small>dua bidak tim sampai</small></label>
     </fieldset>
     <button id="btn-create" class="btn btn-primary" type="button">Buat ruangan</button>
     <div class="or"><span>atau gabung ke ruangan yang sudah ada</span></div>
@@ -366,18 +423,22 @@ dialog .row{margin-top:16px}
     <summary>Main bersama di satu perangkat</summary>
     <div class="inner">
       <fieldset class="seg" aria-label="Jumlah pemain di satu perangkat">
-        <label><input type="radio" name="lsize" value="2" checked>2 pemain<small>satu pasangan</small></label>
-        <label><input type="radio" name="lsize" value="4">4 pemain<small>dua pasangan</small></label>
+        <label><input type="radio" name="lsize" value="2" checked>2 pemain<small>saling lawan</small></label>
+        <label><input type="radio" name="lsize" value="4">4 pemain<small>tim lawan tim</small></label>
       </fieldset>
-      <label class="fine" for="in-p1">Pemain 1</label>
-      <input id="in-p1" type="text" maxlength="14" placeholder="mis. Sayang">
-      <label class="fine" for="in-p2">Pemain 2, pasangan pemain 1</label>
-      <input id="in-p2" type="text" maxlength="14" placeholder="mis. Cinta">
+      <fieldset class="seg win-rule" id="win-local" aria-label="Syarat menang tim" hidden>
+        <label><input type="radio" name="lwin" value="one" checked>Singkat<small>satu bidak tim sampai</small></label>
+        <label><input type="radio" name="lwin" value="both">Panjang<small>dua bidak tim sampai</small></label>
+      </fieldset>
+      <label class="fine" for="in-p1">Pemain 1 <span id="p1-note"></span></label>
+      <div class="name-row"><input id="in-p1" type="text" maxlength="14" placeholder="mis. Sayang"><button type="button" data-av="0" aria-label="Pilih bidak pemain 1"></button></div>
+      <label class="fine" for="in-p2">Pemain 2 <span id="p2-note"></span></label>
+      <div class="name-row"><input id="in-p2" type="text" maxlength="14" placeholder="mis. Cinta"><button type="button" data-av="1" aria-label="Pilih bidak pemain 2"></button></div>
       <div id="more-players" class="inner" style="margin:0" hidden>
-        <label class="fine" for="in-p3">Pemain 3</label>
-        <input id="in-p3" type="text" maxlength="14" placeholder="mis. Manis">
-        <label class="fine" for="in-p4">Pemain 4, pasangan pemain 3</label>
-        <input id="in-p4" type="text" maxlength="14" placeholder="mis. Kasih">
+        <label class="fine" for="in-p3">Pemain 3 (🌊 Tim Laut)</label>
+        <div class="name-row"><input id="in-p3" type="text" maxlength="14" placeholder="mis. Manis"><button type="button" data-av="2" aria-label="Pilih bidak pemain 3"></button></div>
+        <label class="fine" for="in-p4">Pemain 4 (🌊 Tim Laut)</label>
+        <div class="name-row"><input id="in-p4" type="text" maxlength="14" placeholder="mis. Kasih"><button type="button" data-av="3" aria-label="Pilih bidak pemain 4"></button></div>
       </div>
       <button id="btn-local" class="btn" type="button">Mulai di perangkat ini</button>
     </div>
@@ -401,15 +462,7 @@ dialog .row{margin-top:16px}
 <section id="game" class="screen game" hidden>
   <header class="bar">
     <div class="brand"><span class="logo" aria-hidden="true">♡</span>Tangga Rindu</div>
-    <button id="btn-room" class="chip" type="button" title="Salin tautan undangan">Ruang <b id="room-code"></b></button>
-    <nav class="tools" aria-label="Menu permainan">
-      <button id="btn-home" class="tool" type="button"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Home</button>
-      <button id="btn-restart" class="tool" type="button"><svg class="ic" aria-hidden="true"><use href="#i-restart"/></svg>Restart</button>
-      <button id="btn-music" class="tool" type="button" aria-pressed="true" title="Musik latar"><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg>Musik</button>
-      <button id="btn-sfx" class="tool" type="button" aria-pressed="true" title="Efek suara"><svg class="ic" aria-hidden="true"><use href="#i-sfx"/></svg>Efek</button>
-      <button id="btn-bg" class="tool" type="button" title="Berjalan di belakang layar"><svg class="ic" aria-hidden="true"><use href="#i-bg"/></svg>Latar</button>
-      <button id="btn-rules" class="tool" type="button" title="Aturan main"><svg class="ic" aria-hidden="true"><use href="#i-rules"/></svg>Aturan</button>
-    </nav>
+    <button id="btn-settings" class="gear" type="button">⚙️ Pengaturan</button>
   </header>
   <div id="banner" class="banner" role="status" hidden></div>
   <div class="stage">
@@ -422,13 +475,13 @@ dialog .row{margin-top:16px}
         <button id="die" class="die" type="button" aria-label="Kocok dadu"></button>
         <div class="status"><p id="status" aria-live="polite"></p><p id="substatus"></p></div>
       </div>
-      <button id="btn-photo" class="btn btn-photo" type="button"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg>Kirim foto / video sekali lihat</button>
-      <button id="btn-chat" class="btn btn-photo" type="button">💬 Chat</button>
-      <div class="legend" aria-label="Jenis kotak">
-        <span>💬 Obrolan</span><span>😏 Nakal manis</span><span>🎯 Tantangan</span><span>🤔 Pilih mana</span><span>🧠 Tebak bersama</span>
+      <div id="pick" class="pick" hidden></div>
+      <div id="actions" class="actions">
+        <button id="btn-chat" class="btn" type="button">💬 Chat</button>
+        <button id="btn-photo" class="btn" type="button"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg>Foto/Video</button>
+        <button id="btn-react" class="btn" type="button" aria-expanded="false">💗 Reaksi</button>
       </div>
-      <div id="reacts" class="reacts" aria-label="Kirim reaksi"></div>
-      <details class="trail"><summary>Jejak permainan</summary><ol id="log"></ol></details>
+      <div id="reacts" class="reacts" aria-label="Kirim reaksi" hidden></div>
     </div>
   </div>
 </section>
@@ -461,8 +514,7 @@ dialog .row{margin-top:16px}
     <div class="pc-tools">
       <button type="button" data-do="chat">Chat</button>
       <button type="button" data-do="photo">Foto/Video</button>
-      <button type="button" data-do="restart">Restart</button>
-      <button type="button" data-do="home">Home</button>
+      <button type="button" data-do="settings">⚙️ Pengaturan</button>
     </div>
   </div>
 </div>
@@ -485,6 +537,39 @@ dialog .row{margin-top:16px}
   <button id="chat-alert" class="btn" type="button" style="background:#241a4a" hidden></button>
   <div id="toast" class="toast" role="status" hidden></div>
 </div>
+
+<dialog id="avatar" aria-labelledby="av-title">
+  <h2 id="av-title">Pilih bidak</h2>
+  <div id="av-big"></div>
+  <fieldset class="seg" aria-label="Jenis kelamin">
+    <label><input type="radio" name="gender" value="f">Perempuan</label>
+    <label><input type="radio" name="gender" value="m">Laki-laki</label>
+  </fieldset>
+  <div id="av-shapes" class="av-grid" aria-label="Bentuk"></div>
+  <div id="av-colors" class="av-grid" aria-label="Warna"></div>
+  <p class="fine">Kalau ada yang memilih warna sama, pemain berikutnya otomatis diberi warna lain.</p>
+  <form method="dialog" class="row"><button class="btn btn-primary">Pakai bidak ini</button></form>
+</dialog>
+
+<dialog id="settings" aria-labelledby="set-title">
+  <h2 id="set-title">Pengaturan</h2>
+    <nav class="tools" aria-label="Menu permainan">
+      <button id="btn-home" class="tool" type="button"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Home</button>
+      <button id="btn-restart" class="tool" type="button"><svg class="ic" aria-hidden="true"><use href="#i-restart"/></svg>Restart</button>
+      <button id="btn-music" class="tool" type="button" aria-pressed="true" title="Musik latar"><svg class="ic" aria-hidden="true"><use href="#i-music"/></svg>Musik</button>
+      <button id="btn-sfx" class="tool" type="button" aria-pressed="true" title="Efek suara"><svg class="ic" aria-hidden="true"><use href="#i-sfx"/></svg>Efek</button>
+      <button id="btn-bg" class="tool" type="button" title="Berjalan di belakang layar"><svg class="ic" aria-hidden="true"><use href="#i-bg"/></svg>Latar</button>
+      <button id="btn-rules" class="tool" type="button" title="Aturan main"><svg class="ic" aria-hidden="true"><use href="#i-rules"/></svg>Aturan</button>
+    </nav>
+    <button id="btn-room" class="chip" type="button" title="Salin tautan undangan">Ruang <b id="room-code"></b></button>
+  <h3>Jenis kotak</h3>
+  <div class="legend">
+    <span>💬 Obrolan</span><span>😏 Manis</span><span>🎯 Tantangan</span><span>🤔 Pilih mana</span><span>🧠 Tebak</span><span>🪜 Tangga: hadiah</span><span>🐍 Ular: hukuman</span>
+  </div>
+  <h3>Jejak permainan</h3>
+  <div class="trail"><ol id="log"></ol></div>
+  <form method="dialog" class="row"><button class="btn btn-primary">Kembali ke permainan</button></form>
+</dialog>
 
 <dialog id="rules" aria-label="Aturan dan tata cara main">
   <h2>Aturan dan tata cara main</h2>
@@ -671,7 +756,27 @@ const CARDS = {
     'Apa rasa takut yang ingin kamu lepaskan bersama pasanganmu?',
     'Apa nasihat terbaik yang pernah kamu terima soal cinta?',
     'Apa yang membuat pasanganmu berbeda dari siapa pun yang pernah kamu kenal?',
-    'Cerita apa dari masa kecilmu yang belum pernah kamu bagikan?'
+    'Cerita apa dari masa kecilmu yang belum pernah kamu bagikan?',
+    'Apa hal paling spontan yang pernah kita lakukan bersama?',
+    'Kalau kita punya satu hari tanpa rencana, apa yang ingin kamu lakukan bersama pasanganmu?',
+    'Apa kebiasaan kecil pasanganmu yang diam-diam kamu sukai?',
+    'Kapan terakhir kali kamu merasa benar-benar didengar oleh pasanganmu?',
+    'Apa yang ingin kamu pelajari bersama pasanganmu tahun ini?',
+    'Ceritakan mimpi teraneh yang pernah kamu alami tentang kita.',
+    'Apa yang kamu harap pasanganmu ketahui tentang dirimu tanpa perlu kamu jelaskan?',
+    'Tempat apa yang ingin kamu datangi bersama pasanganmu suatu hari nanti?',
+    'Apa tradisi kecil yang ingin kamu mulai bersama pasanganmu?',
+    'Hal apa dari hari ini yang ingin kamu ceritakan pertama kali kepada pasanganmu?',
+    'Apa yang paling membuatmu merasa aman saat bersama pasanganmu?',
+    'Kalau hubungan kita jadi judul film, apa judulnya dan apa genrenya?',
+    'Apa keputusan terbaik yang pernah kita ambil berdua?',
+    'Apa yang biasanya kamu pikirkan saat menunggu balasan pesan dari pasanganmu?',
+    'Apa satu hal yang ingin kamu maafkan dari dirimu sendiri?',
+    'Bau, suara, atau rasa apa yang langsung mengingatkanmu pada pasanganmu?',
+    'Apa impian kecil yang belum pernah kamu ceritakan kepada siapa pun?',
+    'Kalau kita bisa menghentikan waktu lima menit, apa yang ingin kamu lakukan?',
+    'Apa bagian terbaik dari hari Minggu versi kita?',
+    'Apa satu kata yang menggambarkan hubungan kita saat ini, dan kenapa?'
   ],
   naughty: [
     'Sebut satu hal dari pasanganmu yang paling bikin kamu salah tingkah.',
@@ -729,7 +834,26 @@ const CARDS = {
     'Apa hal kecil yang dilakukan pasanganmu dan bikin hatimu berdesir?',
     bersama('{me} dan {other} memainkan adegan film romantis versi kalian selama 15 detik.'),
     'Apa kata pertama yang muncul di kepala kalau kamu melihat senyum pasanganmu?',
-    lawan('{other} menyebut satu hal yang ingin ia lakukan dengan {me} malam ini, yang manis dan sopan.')
+    lawan('{other} menyebut satu hal yang ingin ia lakukan dengan {me} malam ini, yang manis dan sopan.'),
+    'Bisikkan satu kalimat yang biasanya kamu simpan sampai kalian benar-benar dekat.',
+    'Sebut satu tempat yang ingin kamu kunjungi berdua, dengan alasan yang sedikit nakal.',
+    'Tirukan cara pasanganmu tersenyum saat sedang salah tingkah.',
+    'Buat satu gombalan bertema dapur, lalu minta pasanganmu memberi nilai.',
+    'Apa hal kecil yang dilakukan pasanganmu yang membuat jantungmu berdebar?',
+    'Tatap kamera 5 detik sambil mengedipkan mata sekali dengan gaya paling percaya diri.',
+    'Ceritakan kapan kamu pertama kali sadar kamu menyukainya, dan apa yang kamu pikirkan saat itu.',
+    lawan('Tebak isi pikiran! {other} menebak satu hal yang sedang dipikirkan {me}. Kalau salah, {me} memberi petunjuk manis.'),
+    'Kirim tiga emoji yang menggambarkan malam ideal berdua, lalu biarkan pasanganmu menebak.',
+    'Pilih satu: dipeluk dari belakang atau digandeng sambil berjalan? Jelaskan dengan senyum.',
+    'Ucapkan nama pasanganmu dengan tiga nada berbeda: manja, tegas, dan berbisik.',
+    'Sebut satu kebiasaan pasanganmu yang bikin kamu pura-pura kesal padahal suka.',
+    'Apa yang kamu lakukan saat ingin terlihat menarik di depan pasanganmu?',
+    'Bilang "aku kangen" dengan tiga gaya: datar, lebay, dan dramatis.',
+    'Ceritakan bagian dari hari kita yang paling sering kamu putar ulang di kepala.',
+    'Beri pasanganmu satu tantangan kecil yang manis untuk dilakukan sebelum tidur.',
+    bersama('{me} dan {other} bergantian menyebut satu hal yang ingin dilakukan saat bertemu, lalu sama-sama tertawa kalau ada yang sama.'),
+    'Peragakan gaya tidurmu di depan kamera, biar pasanganmu menilai lucu atau manis.',
+    'Tulis satu pesan nakal tapi sopan untuk pasanganmu dalam 15 detik, lalu bacakan.'
   ],
   dare: [
     'Nyanyikan satu baris lagu favoritmu untuk pasanganmu. Tidak perlu merdu.',
@@ -787,7 +911,27 @@ const CARDS = {
     'Bikin pose superhero dan perkenalkan nama superhero-mu.',
     'Tulis nama pasanganmu di udara dengan jari, lalu ucapkan satu hal yang kamu suka darinya.',
     bersama('{me} memilih satu tugas lucu 30 detik, lalu {me} dan {other} mengerjakannya bersama-sama.'),
-    'Ucapkan tiga kali cepat: "Kuda lumping minum susu panas". Pasanganmu menilai.'
+    'Ucapkan tiga kali cepat: "Kuda lumping minum susu panas". Pasanganmu menilai.',
+    'Tunjukkan gerakan tarian andalanmu selama 8 detik untuk pasanganmu.',
+    'Buat pantun cinta dua baris untuk pasanganmu dalam 20 detik.',
+    'Tulis nama pasanganmu di udara dengan hidungmu, lalu biarkan ia menebak huruf pertamanya.',
+    'Ceritakan hari kita selama 20 detik seolah kamu presenter berita.',
+    'Tirukan suara pasanganmu saat baru bangun tidur.',
+    'Tunjukkan benda di dekatmu yang bisa kamu anggap sebagai hati, lalu beri nama.',
+    bersama('{me} dan {other} menghitung sampai tiga lalu menunjuk benda berwarna sama di ruangan masing-masing. Coba sampai kompak, maksimal tiga kali.'),
+    'Ucapkan selamat pagi dengan gaya penyiar radio yang terlalu bersemangat.',
+    'Gambar bentuk hati dengan mata terpejam, lalu tunjukkan ke kamera.',
+    bersama('{me} menyebut satu kata, {other} menyambung dengan kata lain, bergantian sampai 12 kata tanpa jeda lebih dari 3 detik.'),
+    'Bacakan satu pesan terakhir di ponselmu yang tidak rahasia, dengan nada dramatis.',
+    'Peragakan caramu menyatakan cinta versi film laga, 15 detik.',
+    'Tahan senyum 10 detik sementara pasanganmu mencoba membuatmu tertawa.',
+    'Nyanyikan nama pasanganmu dengan nada lagu ulang tahun.',
+    bersama('{me} dan {other} membuat pose kembar di depan kamera pada hitungan tiga. Ulangi sampai benar-benar sama.'),
+    'Jelaskan pekerjaanmu kepada pasanganmu seolah ia anak berusia lima tahun.',
+    'Sebut lima benda yang terlihat dari tempatmu duduk sambil mengaitkan tiap benda dengan pasanganmu.',
+    'Tirukan suara hewan yang paling mirip pasanganmu saat sedang ngambek, dengan sopan.',
+    bersama('{me} dan {other} saling menuliskan satu pujian di kertas, lalu dibacakan bersamaan pada hitungan tiga.'),
+    'Kirim voice note 10 detik berisi tiga hal yang kamu syukuri hari ini.'
   ],
   pick: [
     'Pilih satu: peluk sampai tidur tanpa bicara, atau ngobrol sampai pagi tanpa peluk?',
@@ -836,7 +980,27 @@ const CARDS = {
     'Pilih satu: bercerita tentang masa lalu, atau berkhayal tentang masa depan?',
     'Pilih satu: saling mengirim makanan favorit, atau saling mengirim buku favorit?',
     'Pilih satu: dipuji di depan banyak orang, atau dipuji empat mata?',
-    'Pilih satu: foto pernikahan impian di pantai, atau di kebun?'
+    'Pilih satu: foto pernikahan impian di pantai, atau di kebun?',
+    'Pilih satu: sarapan berdua di teras, atau makan malam berdua dengan lilin?',
+    'Pilih satu: pesan panjang sebelum tidur, atau telepon singkat sebelum tidur?',
+    'Pilih satu: pasangan yang selalu tepat waktu tapi kaku, atau selalu telat tapi hangat?',
+    'Pilih satu: dipeluk dari belakang saat memasak, atau digandeng saat berjalan di bawah hujan?',
+    'Pilih satu: hadiah kecil tiap minggu, atau satu hadiah besar tiap tahun?',
+    'Pilih satu: berdebat sampai selesai hari itu juga, atau menenangkan diri dulu lalu bicara besok?',
+    'Pilih satu: tinggal di kota ramai berdua, atau di desa sepi berdua?',
+    'Pilih satu: pasangan yang hafal semua tanggal penting, atau yang selalu punya kejutan spontan?',
+    'Pilih satu: berbagi satu headphone berdua, atau berbagi satu porsi makanan berdua?',
+    'Pilih satu: liburan yang semuanya direncanakan, atau hanya membawa tiket pergi?',
+    'Pilih satu: nonton konser berdua di barisan belakang, atau nonton di rumah dengan lampu redup?',
+    'Pilih satu: foto bareng tiap bulan, atau surat untuk dibuka setahun lagi?',
+    'Pilih satu: pasangan yang jago masak tapi berantakan, atau rapi tapi hanya bisa mi instan?',
+    'Pilih satu: pesan suara manja, atau teks puitis?',
+    'Pilih satu: kencan di perpustakaan, atau kencan di pasar malam?',
+    'Pilih satu: dibangunkan dengan sarapan, atau dibangunkan dengan pelukan?',
+    'Pilih satu: mengulang hari pertama kita bertemu, atau melompat ke sepuluh tahun lagi?',
+    'Pilih satu: berbagi kata sandi ponsel, atau berbagi satu rahasia kecil tiap minggu?',
+    'Pilih satu: pasangan yang selalu jujur walau pahit, atau yang selalu menenangkan walau tidak tepat?',
+    'Pilih satu: tahun baru berdua di rumah, atau di tengah keramaian?'
   ],
   guess: [
     bersama('Tebak bersama: makanan yang paling dicari pasanganmu saat sedang sedih. Tulis dulu, ungkap serempak pada hitungan tiga.'),
@@ -883,7 +1047,22 @@ const CARDS = {
     bersama('Tebak bersama: apa yang membuat pasanganmu merasa paling dicintai.'),
     bersama('Tebak bersama: apa kebiasaan lucu pasanganmu saat tidur.'),
     bersama('Tebak bersama: apa yang pasanganmu lakukan pertama kali sesampainya di rumah.'),
-    bersama('Tebak bersama: apa yang pasanganmu suka dari dirinya sendiri.')
+    bersama('Tebak bersama: apa yang pasanganmu suka dari dirinya sendiri.'),
+    bersama('Tebak bersama: hal pertama yang dilihat pasanganmu saat bangun tidur.'),
+    bersama('Tebak bersama: hewan peliharaan impian pasanganmu.'),
+    bersama('Tebak bersama: momen terbaik minggu lalu menurut pasanganmu.'),
+    bersama('Tebak bersama: makanan yang tidak akan pernah dimakan pasanganmu.'),
+    bersama('Tebak bersama: suara yang paling menenangkan bagi pasanganmu.'),
+    bersama('Tebak bersama: hal yang dilakukan pasanganmu saat libur tanpa rencana.'),
+    bersama('Tebak bersama: olahraga atau hobi yang diam-diam ingin dicoba pasanganmu.'),
+    bersama('Tebak bersama: kata yang sering diucapkan pasanganmu tanpa sadar.'),
+    bersama('Tebak bersama: pekerjaan impian pasanganmu waktu kecil.'),
+    bersama('Tebak bersama: hal yang membuat pasanganmu tertawa paling keras.'),
+    bersama('Tebak bersama: buku atau tokoh yang paling memengaruhi pasanganmu.'),
+    bersama('Tebak bersama: minuman pasanganmu saat hari yang panjang.'),
+    bersama('Tebak bersama: bagian rumah yang paling disukai pasanganmu.'),
+    bersama('Tebak bersama: hal yang pasanganmu tunda terus sampai sekarang.'),
+    bersama('Tebak bersama: kenangan masa kecil yang paling dirindukan pasanganmu.')
   ],
   praise: [
     lawan('Naik tangga! {other} menyebut satu hal yang ia kagumi dari {me}, sambil menatap kamera.'),
@@ -905,7 +1084,17 @@ const CARDS = {
     bersama('Naik tangga! {me} dan {other} berpegangan tangan lewat layar selama 10 detik.'),
     lawan('Naik tangga! {other} memuji satu kebiasaan {me} yang paling ia sukai.'),
     lawan('Naik tangga! {me} meminta {other} menceritakan kenangan favoritnya tentang mereka.'),
-    lawan('Naik tangga! {other} memberi {me} satu nilai penuh untuk sesuatu yang spesifik, dan alasannya.')
+    lawan('Naik tangga! {other} memberi {me} satu nilai penuh untuk sesuatu yang spesifik, dan alasannya.'),
+    lawan('Naik tangga! {other} menuliskan satu pesan singkat penuh semangat untuk {me} dan membacakannya.'),
+    lawan('Naik tangga! {other} menceritakan kapan {me} terlihat paling keren di matanya.'),
+    lawan('Naik tangga! {other} memberi {me} satu julukan manis yang boleh dipakai malam ini.'),
+    lawan('Naik tangga! {other} menyebut satu hal yang ia pelajari dari {me}.'),
+    bersama('Naik tangga! {me} dan {other} bergantian menyebut satu kenangan favorit, tiga putaran.'),
+    lawan('Naik tangga! {other} mengucapkan harapan baik untuk {me} minggu ini.'),
+    lawan('Naik tangga! {other} memberi {me} tepuk tangan meriah dan satu pujian yang spesifik.'),
+    bersama('Naik tangga! {me} dan {other} sama-sama menyebut satu hal yang ingin dilakukan bersama bulan depan.'),
+    lawan('Naik tangga! {other} menjelaskan kenapa {me} layak diberi bintang malam ini.'),
+    lawan('Naik tangga! {other} menyebut satu hal kecil dari {me} yang sering luput diucapkan.')
   ],
   oops: [
     '{me} tergelincir! {me} menirukan suara hewan pilihan {other}.',
@@ -927,9 +1116,279 @@ const CARDS = {
     '{me} tergelincir! {me} menyebut tiga hal buruk dari dirinya, lalu tiga hal baik, ditutup tawa.',
     '{me} tergelincir! {me} menirukan ekspresi {other} saat bangun tidur.',
     '{me} tergelincir! {me} mengaku apa yang sebenarnya dipikirkan saat {other} bicara panjang lebar.',
-    '{me} tergelincir! {me} membacakan chat terakhirnya dengan {other} dengan suara dramatis.'
+    '{me} tergelincir! {me} membacakan chat terakhirnya dengan {other} dengan suara dramatis.',
+    '{me} tergelincir! {me} memuji {other} dengan gaya iklan produk.',
+    '{me} tergelincir! {me} menirukan suara alarm sampai {other} bilang cukup.',
+    '{me} tergelincir! {me} bicara dengan aksen daerah pilihan {other} selama satu putaran.',
+    '{me} tergelincir! {me} mengaku satu makanan yang sebenarnya tidak disukainya tapi pura-pura suka.',
+    '{me} tergelincir! {me} membuat pengumuman resmi tentang kekalahannya dengan gaya pembawa berita.',
+    '{me} tergelincir! {me} menyanyikan satu lagu dari belakang ke depan, {other} menilai kekacauannya.',
+    '{me} tergelincir! {me} memakai benda pilihan {other} di kepala sampai giliran berikutnya.',
+    '{me} tergelincir! {me} menceritakan satu rencana konyol yang pernah gagal.',
+    '{me} tergelincir! {me} bergaya model di catwalk 10 detik, {other} memberi komentar ala juri.',
+    '{me} tergelincir! {me} menyebut tiga kelemahannya dengan nada bangga.'
   ]
 };
+
+/* ---------- Kartu khusus main berempat (tim lawan tim) ----------
+   {me} pemain yang mendarat, {mate} rekan setimnya, {rival} lawan yang menilai.
+   satu tim(): {me} dan {mate} menjawab, dinilai lawan. rekan(): dijawab {mate}, dinilai {me}. */
+const tim = text => ({ who: 'team', text }), rekan = text => ({ who: 'mate', text });
+const CARDS4 = {
+  chat: [
+    'Ceritakan pertama kali kamu dan {mate} bisa akrab.',
+    'Satu hal dari {mate} yang ingin kamu tiru. Kenapa?',
+    'Kalau kita berempat bertemu minggu depan, mau diajak ke mana dan makan apa?',
+    'Sebut satu kebiasaan tim lawan yang menurutmu lucu.',
+    'Apa momen paling memalukanmu yang sekarang bisa kamu tertawakan?',
+    'Kalau tim kalian punya slogan, apa bunyinya?',
+    'Apa pelajaran terpenting soal hubungan yang ingin kamu bagi ke meja ini?',
+    'Lagu apa yang wajib diputar saat kita berempat jalan-jalan?',
+    'Siapa di antara kita berempat yang paling mungkin jadi orang kaya? Jelaskan.',
+    'Apa yang paling kamu rindukan saat berjauhan dengan {mate}?',
+    'Ceritakan satu pertengkaran kecil kalian yang ujungnya lucu.',
+    'Satu keahlian tersembunyimu yang belum diketahui tim lawan.',
+    'Kalau {mate} jadi tokoh kartun, sifat apa yang paling menonjol?',
+    'Apa rencana kalian yang paling ingin diwujudkan tahun ini?',
+    'Siapa di antara kita yang paling sering telat membalas pesan? Bela dirimu.',
+    'Apa hadiah paling berkesan yang pernah kamu terima?',
+    'Kalau kita berempat terdampar di pulau, apa tugas masing-masing?',
+    'Apa hal kecil yang bikin harimu langsung membaik?',
+    'Nasihat apa yang ingin kamu berikan kepada tim lawan, dengan nada sok bijak?',
+    'Ceritakan kesan pertamamu pada salah satu pemain tim lawan.',
+    'Siapa di antara kita berempat yang paling cepat akrab dengan orang baru? Kenapa?',
+    'Apa kebiasaan {mate} yang diam-diam kamu tiru?',
+    'Kalau kita berempat membentuk grup band, siapa memegang apa?',
+    'Ceritakan satu momen saat {mate} membantumu tanpa diminta.',
+    'Apa makanan yang wajib ada di pertemuan kita berempat?',
+    'Apa yang kamu pelajari dari tim lawan selama permainan ini?',
+    'Film apa yang pas ditonton berempat, dan siapa yang paling cepat menangis?',
+    'Apa hal paling nekat yang pernah kamu lakukan bersama {mate}?',
+    'Ceritakan saat kamu mulai merasa nyaman dengan salah satu pemain tim lawan.',
+    'Kalau kita berempat liburan, siapa jadi pemandu dan siapa jadi tukang foto?',
+    'Apa tradisi kecil kamu dan {mate} yang belum diketahui orang lain?',
+    'Apa tantangan terbesar yang sedang kamu hadapi, dan bagaimana {mate} membantumu?',
+    'Siapa yang paling mungkin tersesat saat kita berempat bepergian? Bela dirimu.',
+    'Apa kenangan paling lucu dari acara kumpul bersama teman?',
+    'Sebut satu lagu yang mewakili hubunganmu dengan {mate}.',
+    'Apa yang ingin kamu katakan kepada tim lawan kalau mereka menang, dengan gaya sopan dan sedikit iri?',
+    'Ceritakan satu hal yang bikin kamu bangga bulan ini.',
+    'Kalau kita berempat punya toko bersama, apa yang dijual dan siapa jadi kasir?',
+    'Apa rahasia kecil yang membuat hubunganmu dengan {mate} awet?',
+    'Apa hal paling manis yang pernah dilakukan salah satu dari kita berempat untukmu?'
+  ],
+  naughty: [
+    'Beri {mate} satu gombalan. Dia menilai 1 sampai 10.',
+    'Sebut satu hal dari {mate} yang bikin kamu salah tingkah.',
+    'Tatap kamera seolah menatap {mate} selama 5 detik tanpa tertawa.',
+    'Panggil {mate} dengan julukan manis baru, dan pakai sampai giliranmu berikutnya.',
+    'Apa yang pertama ingin kamu lakukan bersama {mate} saat bertemu?',
+    'Kirim ciuman jarak jauh untuk {mate} dengan gaya paling dramatis.',
+    'Ucapkan satu alasan kenapa {mate} adalah rekan tim terbaikmu.',
+    'Ceritakan momen saat kamu cemburu kecil dan pura-pura biasa saja.',
+    'Bisikkan (di depan semua) kalimat yang biasanya bikin {mate} tersipu.',
+    'Pelukan lama atau cium kening untuk {mate}? Pilih dan jelaskan.',
+    'Tirukan cara {mate} merayumu.',
+    'Sebut tiga hal yang bikin {mate} menarik, tanpa menyebut wajahnya.',
+    'Buat bentuk hati dengan tangan dan minta {mate} melengkapinya dari layarnya.',
+    'Ceritakan kapan terakhir {mate} bikin kamu deg-degan.',
+    'Beri {mate} satu janji manis yang harus ditepati minggu ini, disaksikan tim lawan.',
+    'Nyanyikan satu baris lagu cinta untuk {mate}.',
+    'Puji {mate} dengan tiga kata yang jarang kamu ucapkan.',
+    'Ceritakan momen saat {mate} bikin kamu tersipu di depan orang lain.',
+    'Bisikkan satu rencana kencan untuk kamu dan {mate} minggu depan.',
+    'Beri {mate} satu gombalan bertema makanan.',
+    'Tatap kamera seperti menatap {mate} selama 5 detik sambil tersenyum tipis.',
+    'Sebut satu hal dari {mate} yang paling kamu rindukan saat berjauhan.',
+    'Tirukan cara {mate} memanggilmu dengan nada manja.',
+    'Apa kalimat {mate} yang paling bikin kamu luluh?',
+    'Kirim satu emoji untuk {mate} dan jelaskan maksud tersembunyinya.',
+    'Ceritakan saat pertama kali kamu sadar kamu sayang {mate}.',
+    'Ucapkan janji kecil yang manis untuk {mate} dengan gaya pembawa acara penghargaan.',
+    'Apa kebiasaan {mate} yang membuatmu pura-pura kesal padahal suka?',
+    'Buat {mate} tertawa dalam 10 detik tanpa menyentuh layar.',
+    'Sebut satu tempat yang ingin kamu datangi berdua saja dengan {mate}.',
+    'Bilang "aku bangga padamu" kepada {mate} dengan tiga cara berbeda.',
+    'Rayu {mate} dengan kalimat seromantis film lawas, disaksikan tim lawan.'
+  ],
+  dare: [
+    tim('Tebak gaya! {me} memperagakan hewan, {mate} menebak dalam 20 detik.'),
+    tim('{me} dan {mate} menyebut warna yang sama pada hitungan tiga, tanpa berunding.'),
+    tim('Sambung kata: {me} dan {mate} bergantian 10 kata tanpa jeda lebih dari 3 detik.'),
+    tim('{me} menggambar benda pilihan {rival} dalam 30 detik, {mate} harus menebaknya.'),
+    tim('{me} dan {mate} berpose kembar di depan kamera pada hitungan tiga.'),
+    tim('{me} menggumamkan lagu, {mate} menebak judulnya dalam 30 detik.'),
+    tim('{me} memberi petunjuk tiga kata, {mate} menebak film pilihan {rival}.'),
+    tim('Sebut 8 nama buah bergantian dalam 20 detik.'),
+    tim('{me} dan {mate} menampilkan iklan produk karangan selama 20 detik.'),
+    tim('{me} dan {mate} menceritakan satu dongeng, bergantian satu kalimat, total enam kalimat.'),
+    'Ucapkan "kuku kaki kakekku kaku" lima kali tanpa keseleo.',
+    'Tirukan gaya bicara salah satu pemain tim lawan sampai mereka menebak siapa.',
+    'Dansa 10 detik tanpa musik.',
+    'Buat pantun untuk menantang tim lawan.',
+    'Tunjukkan benda paling aneh di dekatmu dalam 20 detik.',
+    'Jadi komentator bola dan laporkan permainan ini selama 20 detik.',
+    'Tahan tawa 10 detik sementara tim lawan membuat wajah lucu.',
+    'Sebut abjad dari belakang, dari Z sampai P, tanpa salah.',
+    tim('Adu kompak: {me} dan {mate} mengangkat jari 1 sampai 5 bersamaan, harus sama. Boleh tiga percobaan.'),
+    tim('{me} dan {mate} membuat yel-yel tim dan meneriakkannya.'),
+    tim('{me} dan {mate} membuat lagu pendek tiga baris tentang tim lawan.'),
+    tim('{me} memperagakan sebuah profesi, {mate} menebak dalam 20 detik.'),
+    tim('{me} dan {mate} menyebut 8 nama kota bergantian dalam 20 detik.'),
+    tim('{me} dan {mate} mengucapkan kata yang sama pada hitungan tiga. Boleh tiga percobaan.'),
+    tim('{me} menggambar tokoh kartun, {mate} menebak namanya dalam 30 detik.'),
+    tim('{me} dan {mate} membuat pose pahlawan super yang kompak.'),
+    tim('{me} menirukan suara kendaraan, {mate} menebak jenisnya.'),
+    tim('{me} memberi petunjuk hanya dengan gerakan, {mate} menebak kata pilihan {rival}.'),
+    tim('{me} dan {mate} menyusun cerita, bergantian satu kata sampai total 15 kata.'),
+    tim('{me} dan {mate} memperagakan adegan film populer tanpa suara selama 20 detik.'),
+    'Sebut lima hewan berawalan huruf K dalam 10 detik.',
+    'Buat tiga gerakan senam lucu dan minta tim lawan menirukannya.',
+    'Tirukan gaya jalan pemain tim lawan pilihanmu.',
+    'Bacakan berita palsu yang lucu selama 15 detik.',
+    'Hitung pelan sampai 10 sambil menahan napas di depan tim lawan.',
+    'Jelaskan cara membuat mi instan seolah itu resep restoran mewah.',
+    'Berikan pidato 15 detik tentang kenapa tim kalian pantas menang.',
+    'Tunjukkan benda berwarna biru di dekatmu dan ceritakan kisah fiktifnya.',
+    'Nyanyikan lagu ulang tahun dengan gaya opera.',
+    'Sebut tiga benda di dapur tanpa memakai huruf A.'
+  ],
+  pick: [
+    tim('Jangan berunding, tulis pilihan masing-masing: pantai atau gunung?'),
+    tim('Jangan berunding: film horor atau komedi?'),
+    tim('Jangan berunding: siapa yang lebih sering minta maaf duluan, {me} atau {mate}?'),
+    tim('Jangan berunding: sarapan manis atau gurih?'),
+    tim('Jangan berunding: liburan terencana atau dadakan?'),
+    tim('Jangan berunding: siapa yang lebih cerewet, {me} atau {mate}?'),
+    tim('Jangan berunding: kopi, teh, atau cokelat?'),
+    tim('Jangan berunding: siapa yang lebih pelupa, {me} atau {mate}?'),
+    'Pilih satu: tim lawan yang paling jago, yang kiri atau kanan di daftar pemain? Beri alasan.',
+    'Pilih satu: double date di taman hiburan atau piknik? Yakinkan semua.',
+    'Pilih satu: masak bareng berempat atau jajan keliling?',
+    'Pilih satu: kaya tapi sibuk, atau cukup tapi banyak waktu bersama?',
+    'Pilih satu: bisa teleportasi sekali sebulan, atau video call tanpa putus selamanya?',
+    'Pilih satu: rahasia kalian dibaca tim lawan, atau galeri ponselmu dilihat 10 detik?',
+    tim('Jangan berunding: tanggal jadian kalian dirayakan di rumah atau di luar?'),
+    tim('Jangan berunding: tim kalian lebih mirip kucing atau anjing?'),
+    tim('Jangan berunding: pagi atau malam?'),
+    tim('Jangan berunding: siapa yang lebih rapi, {me} atau {mate}?'),
+    tim('Jangan berunding: siapa yang lebih sabar, {me} atau {mate}?'),
+    tim('Jangan berunding: nasi atau mi?'),
+    tim('Jangan berunding: siapa yang lebih sering menang debat, {me} atau {mate}?'),
+    tim('Jangan berunding: musik sedih atau musik ceria?'),
+    tim('Jangan berunding: hujan atau cerah?'),
+    tim('Jangan berunding: siapa yang lebih jago masak, {me} atau {mate}?'),
+    tim('Jangan berunding: buku atau film?'),
+    tim('Jangan berunding: siapa yang lebih sering terlambat, {me} atau {mate}?'),
+    'Pilih satu: berlibur berempat ke gunung, atau ke pantai? Yakinkan tim lawan.',
+    'Pilih satu: lomba masak antartim, atau lomba karaoke antartim?',
+    'Pilih satu: bertukar ponsel 1 menit dengan {mate}, atau menjawab pertanyaan jujur dari tim lawan?',
+    'Pilih satu: menginap bareng berempat, atau piknik sehari penuh?',
+    'Pilih satu: punya kekuatan membaca pikiran, atau bisa terbang? Jelaskan.',
+    'Pilih satu: kalah tapi seru, atau menang tapi membosankan?'
+  ],
+  guess: [
+    tim('Tebak kompak: makanan favorit {mate} dan {me}. Tulis untuk satu sama lain tanpa berunding.'),
+    tim('Tebak kompak: warna yang paling sering dipakai rekan setimmu.'),
+    tim('Tebak kompak: hal yang paling bikin rekan setimmu kesal.'),
+    tim('Tebak kompak: tempat yang paling ingin dikunjungi rekan setimmu.'),
+    tim('Tebak kompak: film atau serial favorit rekan setimmu.'),
+    tim('Tebak kompak: jam tidur rekan setimmu tadi malam.'),
+    tim('Tebak kompak: aplikasi yang paling sering dibuka rekan setimmu.'),
+    tim('Tebak kompak: lagu yang belakangan diputar rekan setimmu.'),
+    tim('Tebak kompak: minuman pesanan rekan setimmu di kafe.'),
+    tim('Tebak kompak: ketakutan kecil rekan setimmu.'),
+    tim('Tebak kompak: hadiah yang sedang diinginkan rekan setimmu.'),
+    tim('Tebak kompak: kebiasaan rekan setimmu sebelum tidur.'),
+    tim('Tebak kompak: apa yang dilakukan rekan setimmu kalau gugup.'),
+    tim('Tebak kompak: nama panggilan masa kecil rekan setimmu.'),
+    tim('Tebak kompak: hewan yang paling mirip rekan setimmu.'),
+    tim('Tebak kompak: hari dalam seminggu yang paling disukai rekan setimmu.'),
+    tim('Tebak kompak: kata yang paling sering diucapkan rekan setimmu.'),
+    tim('Tebak kompak: hobi rahasia rekan setimmu.'),
+    tim('Tebak kompak: makanan yang dibenci rekan setimmu.'),
+    tim('Tebak kompak: lagu karaoke andalan rekan setimmu.'),
+    tim('Tebak kompak: hal pertama yang dilakukan rekan setimmu saat bangun.'),
+    tim('Tebak kompak: pekerjaan impian rekan setimmu waktu kecil.'),
+    tim('Tebak kompak: hadiah terbaik yang pernah diterima rekan setimmu.'),
+    tim('Tebak kompak: momen paling memalukan rekan setimmu (versi sopan).'),
+    tim('Tebak kompak: kota yang ingin ditinggali rekan setimmu.'),
+    tim('Tebak kompak: warna sepatu favorit rekan setimmu.'),
+    tim('Tebak kompak: film yang bikin rekan setimmu menangis.'),
+    tim('Tebak kompak: kebiasaan rekan setimmu di kendaraan umum.'),
+    tim('Tebak kompak: pesan yang paling sering dikirim rekan setimmu.'),
+    tim('Tebak kompak: olahraga yang paling disukai rekan setimmu.'),
+    tim('Tebak kompak: buah favorit rekan setimmu.'),
+    tim('Tebak kompak: hal yang dilakukan rekan setimmu saat hujan.')
+  ],
+  praise: [
+    rekan('Naik tangga! {mate} memuji {me} dengan tiga kata.'),
+    rekan('Naik tangga! {mate} menyebut satu momen saat {me} paling bisa diandalkan.'),
+    rekan('Naik tangga! {mate} menyanyikan satu baris lagu kemenangan untuk {me}.'),
+    rekan('Naik tangga! {mate} memberi {me} pelukan jarak jauh, lengkap dengan suaranya.'),
+    rekan('Naik tangga! {mate} menyebut hal yang paling ia syukuri dari {me}.'),
+    rekan('Naik tangga! {mate} memberi {me} julukan juara untuk sisa permainan.'),
+    tim('Naik tangga! {me} dan {mate} melakukan selebrasi kemenangan di depan kamera.'),
+    tim('Naik tangga! {me} dan {mate} saling menyebut satu kelebihan.'),
+    'Naik tangga! {me} boleh menyombongkan diri ke tim lawan selama 10 detik.',
+    'Naik tangga! {me} memilih satu pemain tim lawan untuk memberinya tepuk tangan dan pujian.',
+    rekan('Naik tangga! {mate} memberi {me} tepuk tangan dan satu pujian spesifik.'),
+    rekan('Naik tangga! {mate} menyebut satu hal yang bikin ia yakin pada {me}.'),
+    rekan('Naik tangga! {mate} mengucapkan kata penyemangat untuk {me} sambil berdiri.'),
+    rekan('Naik tangga! {mate} menyebut satu hal lucu dari {me} dengan penuh kasih.'),
+    rekan('Naik tangga! {mate} membuat pantun singkat untuk memuji {me}.'),
+    tim('Naik tangga! {me} dan {mate} tos jarak jauh dan meneriakkan nama tim.'),
+    tim('Naik tangga! {me} dan {mate} menyebut satu kelebihan tim lawan dengan jujur.'),
+    'Naik tangga! {me} boleh meminta satu pemain tim lawan menyebutkan satu kelebihanmu.',
+    'Naik tangga! {me} memilih lagu kemenangan untuk tim, diputar bareng berempat.',
+    'Naik tangga! {me} mengumumkan satu rencana seru untuk pertemuan berikutnya.'
+  ],
+  oops: [
+    '{me} tergelincir! {me} menirukan suara hewan pilihan {rival}.',
+    '{me} tergelincir! {me} memuji tim lawan dengan gaya penggemar berat.',
+    '{me} tergelincir! {me} bernyanyi lagu anak-anak bergaya rock.',
+    '{me} tergelincir! {me} meminta maaf kepada {mate} dengan gaya sinetron.',
+    '{me} tergelincir! {me} menjadi pelayan dan menawari {rival} menu khayalan.',
+    '{me} tergelincir! {me} bicara seperti robot sampai giliran berikutnya.',
+    '{me} tergelincir! {me} menari 10 detik, {rival} memberi nilai.',
+    '{me} tergelincir! {me} mengaku satu kebiasaan jorok atau malas yang ringan.',
+    '{me} tergelincir! {me} menirukan wajah {rival} pilihan dengan penuh hormat.',
+    '{me} tergelincir! {me} mengucapkan "tim kalian memang hebat" tiga kali dengan tulus.',
+    '{me} tergelincir! {me} melakukan 5 squat sambil menghitung dengan bahasa daerah.',
+    '{me} tergelincir! {me} membacakan puisi dadakan tentang ular.',
+    '{me} tergelincir! {me} menunjukkan isi saku atau meja terdekat.',
+    '{me} tergelincir! {me} memakai benda pilihan {rival} sebagai topi selama satu putaran.',
+    '{me} tergelincir! {me} tertawa dengan tiga gaya berbeda.',
+    '{me} tergelincir! {me} menceritakan salah ketik atau salah kirim paling memalukan.',
+    '{me} tergelincir! {me} menirukan suara kucing sedang marah.',
+    '{me} tergelincir! {me} menyanyikan lagu daerah dengan gaya rap.',
+    '{me} tergelincir! {me} memuji {mate} sambil berlutut di depan kamera.',
+    '{me} tergelincir! {me} bicara dengan suara bayi sampai giliran berikutnya.',
+    '{me} tergelincir! {me} menirukan gaya jalan model di catwalk.',
+    '{me} tergelincir! {me} menuliskan nama {rival} di udara dengan siku.',
+    '{me} tergelincir! {me} menceritakan kisah memalukan saat naik kendaraan umum.',
+    '{me} tergelincir! {me} mengaku satu hal ringan yang pernah ia sembunyikan dari {mate}.',
+    '{me} tergelincir! {me} menjadi penyiar berita tentang kekalahannya sendiri.',
+    '{me} tergelincir! {me} memuji kelebihan {rival} sambil tersenyum lebar.',
+    '{me} tergelincir! {me} membuat wajah paling aneh selama 5 detik, {rival} memberi nilai.',
+    '{me} tergelincir! {me} mengucapkan "kuda lumping lari lincah" lima kali tanpa salah.',
+    '{me} tergelincir! {me} bergoyang ala joget pemenang selama 8 detik.',
+    '{me} tergelincir! {me} membacakan kata-kata mutiara palsu dengan gaya penceramah.',
+    '{me} tergelincir! {me} memberi {mate} satu tugas konyol yang harus dipenuhi satu giliran.',
+    '{me} tergelincir! {me} menirukan bunyi pesawat mendarat sambil mengepakkan tangan.'
+  ]
+};
+const CATNAME4 = { chat: 'Obrolan bareng', naughty: 'Manis untuk rekan', dare: 'Duel tim', pick: 'Pilih kompak', guess: 'Tebak kompak', praise: 'Hadiah tangga', oops: 'Hukuman ular' };
+const REWARDS4 = [
+  'Tim yang kalah menyanyikan lagu pujian untuk tim pemenang',
+  'Tim yang kalah memberi julukan kehormatan dan memakainya sampai obrolan selesai',
+  'Tim pemenang memilih film untuk ditonton bareng berikutnya',
+  'Tim yang kalah membuat yel-yel pengakuan kekalahan',
+  'Tim yang kalah mengirim satu foto pose kompak (yang sopan) pilihan pemenang',
+  'Tim pemenang memberi satu tantangan ringan untuk masing-masing lawan',
+  'Tim yang kalah jadi penyiar berita yang mengumumkan kemenangan lawan'
+];
+const TEAMS = [{ name: 'Tim Mawar', icon: '🌹' }, { name: 'Tim Laut', icon: '🌊' }];
 
 const REWARDS = [
   'Voice note pengantar tidur dengan suara paling lembut',
@@ -943,6 +1402,42 @@ const REWARDS = [
 ];
 const COLORS = ['#ff7d9e', '#5fd9c9', '#ffc765', '#9db8ff'];
 const SNAKE_COLORS = ['#7fdc9b', '#c79bff', '#ffa97a', '#6fd3ff'];
+
+/* ================= BIDAK KARAKTER ================= */
+const AV_COLORS = [['Merah muda', '#ff5f8f'], ['Merah', '#e5484d'], ['Jingga', '#ff9133'], ['Kuning', '#ffd23f'], ['Hijau', '#4cc265'], ['Tosca', '#24c1b0'], ['Biru', '#4f86ff'], ['Ungu', '#a565ff']];
+const AV_NAMES = { f: ['Putri', 'Kuncir dua', 'Hijab', 'Pita'], m: ['Pangeran', 'Bertopi', 'Hoodie', 'Berpeci'] };
+const AV_DEF = [{ g: 'f', s: 0, c: 0 }, { g: 'm', s: 0, c: 6 }, { g: 'f', s: 1, c: 2 }, { g: 'm', s: 1, c: 4 }];
+const within = (v, n, d) => Number.isInteger(v) && v >= 0 && v < n ? v : d;
+const cleanAv = (a, i = 0) => { const d = AV_DEF[i % 4]; return a && (a.g === 'f' || a.g === 'm') ? { g: a.g, s: within(a.s, 4, 0), c: within(a.c, 8, d.c) } : { ...d }; };
+/* warna tidak boleh kembar dalam satu permainan */
+function uniqueAvs(list) {
+  const used = new Set();
+  return list.map((a, i) => { const v = cleanAv(a, i); while (used.has(v.c)) v.c = (v.c + 1) % 8; used.add(v.c); return v; });
+}
+const shade = (hex, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+/* gambar karakter, kira-kira x -15..15, y -24..17 */
+function figure(a) {
+  const C = AV_COLORS[a.c][1], D = shade(C, .65), L = '#2a1030', SKIN = '#ffd3ad', HAIR = a.g === 'f' ? '#5a2e2a' : '#33232b', GOLD = '#ffd23f';
+  const st = `stroke="${L}" stroke-width="1.6" stroke-linejoin="round"`;
+  const p = (d, fill) => `<path d="${d}" fill="${fill}" ${st}/>`;
+  const head = `<circle cx="0" cy="-9" r="9.5" fill="${SKIN}" ${st}/>`;
+  const face = `<circle cx="-3.4" cy="-8" r="1.5" fill="${L}"/><circle cx="3.4" cy="-8" r="1.5" fill="${L}"/><path d="M-3 -4.4 Q0 -2 3 -4.4" fill="none" stroke="${L}" stroke-width="1.3" stroke-linecap="round"/><circle cx="-6" cy="-5.2" r="1.7" fill="#ff8fa8" opacity=".75"/><circle cx="6" cy="-5.2" r="1.7" fill="#ff8fa8" opacity=".75"/>`;
+  const crown = p('M-6.5 -17 L-7.5 -24 L-3 -20.5 L0 -25 L3 -20.5 L7.5 -24 L6.5 -17 Z', GOLD);
+  const fringe = p('M-9.5 -10 C-10 -22 10 -22 9.5 -10 C6 -15 2 -12 -1 -16 C-3 -13 -7 -13 -9.5 -10 Z', HAIR);
+  const shoes = `<ellipse cx="-4.5" cy="15" rx="3.8" ry="2.2" fill="${L}"/><ellipse cx="4.5" cy="15" rx="3.8" ry="2.2" fill="${L}"/>`;
+  const legs = p('M-7 7 H7 L6 15 H1.5 L0 10 L-1.5 15 H-6 Z', '#3b4370');
+  if (a.g === 'f') {
+    if (a.s === 0) return p('M-5 -1 H5 C7 5 13 10 14 15 Q7 18 0 15.5 Q-7 18 -14 15 C-13 10 -7 5 -5 -1 Z', C) + p('M-6 3 H6 L5 6 H-5 Z', GOLD) + p('M-11 -8 C-12 -23 12 -23 11 -8 L12 2 Q8 3 7 -2 L-7 -2 Q-8 3 -12 2 Z', HAIR) + head + fringe + face + crown;
+    if (a.s === 1) return shoes + p('M-5.5 -1 H5.5 L11 13 H-11 Z', C) + p('M-8 -13 C-19 -13 -16 3 -12 4 C-13 -3 -9 -5 -7 -7 Z', HAIR) + p('M8 -13 C19 -13 16 3 12 4 C13 -3 9 -5 7 -7 Z', HAIR) + head + fringe + face + `<circle cx="-9.5" cy="-13" r="2.8" fill="${C}" ${st}/><circle cx="9.5" cy="-13" r="2.8" fill="${C}" ${st}/>`;
+    if (a.s === 2) return shoes + p('M-6 0 H6 L11 15 H-11 Z', C) + p('M0 -23 C-10 -23 -12.5 -14 -12 -6 C-12 0 -14 4 -11 6 Q0 10 11 6 C14 4 12 0 12 -6 C12.500 -14 10 -23 0 -23 Z', D) + `<ellipse cx="0" cy="-8.500" rx="7.800" ry="8.600" fill="${SKIN}" ${st}/>` + face + p('M-7.500 -12 Q0 -19 7.500 -12 Q0 -15 -7.500 -12 Z', C);
+    return shoes + p('M-6 -1 H6 L9 9 L11 13 H-11 L-9 9 Z', C) + p('M-11 -1 C-14 -24 14 -24 11 -1 Q7 1 6.500 -3 L-6.500 -3 Q-7 1 -11 -1 Z', HAIR) + head + fringe + face + p('M0 -18 L-9 -23 L-8 -15 Z', C) + p('M0 -18 L9 -23 L8 -15 Z', C) + `<circle cx="0" cy="-18" r="2.4" fill="${D}" ${st}/>`;
+  }
+  if (a.s === 0) return p('M-8 -1 L-14 14 Q0 18 14 14 L8 -1 Z', D) + legs + shoes + p('M-6.500 -1 H6.500 L7.500 9 H-7.500 Z', C) + p('M-6.500 -1 L0 4 L6.500 -1 Z', GOLD) + head + fringe + face + crown;
+  if (a.s === 1) return legs + shoes + p('M-8 -1 H8 L9 9 H-9 Z', C) + '<path d="M-3 0 L0 4 L3 0" fill="none" stroke="#fff" stroke-width="1.500"/>' + head + face + p('M-9.500 -12 C-9.500 -24 9.500 -24 9.500 -12 Z', C) + p('M4 -13.500 H15 Q15 -10.500 10 -11 H4 Z', D);
+  if (a.s === 2) return legs + shoes + p('M0 -22 C-15 -22 -14 -3 -9 0 L-10 10 H10 L9 0 C14 -3 15 -22 0 -22 Z', C) + head + p('M-9 -12 C-9 -21 2 -23 3 -19 C8 -21 10 -15 9 -11 C4 -15 -3 -13 -9 -12 Z', HAIR) + face + '<path d="M-3 1 V6 M3 1 V6" stroke="#fff" stroke-width="1.300" fill="none"/>';
+  return legs + shoes + p('M-8 -1 H8 L9.500 11 H-9.500 Z', C) + '<path d="M0 0 V9" stroke="#fff" stroke-width="1.200"/><circle cx="0" cy="3" r="1" fill="#2a1030"/><circle cx="0" cy="7" r="1" fill="#2a1030"/>' + head + face + p('M-9 -12 Q-10 -15 -8 -16 L8 -16 Q10 -15 9 -12 Q0 -15 -9 -12 Z', HAIR) + p('M-8 -15 L-6.500 -22 Q0 -24.500 6.500 -22 L8 -15 Q0 -18 -8 -15 Z', '#2b2b38');
+}
+const avSvg = (a, cls = 'av') => `<svg class="${cls}" viewBox="-19 -27 38 46" aria-hidden="true">${figure(a)}</svg>`;
 
 /* ================= SUARA (Web Audio, tanpa berkas) ================= */
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -1153,12 +1648,16 @@ function buildBoard() {
   svg.innerHTML = h;
 }
 function buildTokens() {
-  $('#tokens').innerHTML = S.players.map((p, i) => `<g class="token notrans" id="tok${i}"><circle class="ring" r="19" stroke="${COLORS[i]}"/><circle r="13.5" fill="${COLORS[i]}" stroke="#fff" stroke-width="2.5"/><text y="1" text-anchor="middle" dominant-baseline="central" font-family="Fredoka,system-ui,sans-serif" font-weight="700" font-size="15" fill="#2a1030">${esc(initials(p.name))}</text></g>`).join('');
+  $('#tokens').innerHTML = S.players.map((p, i) => {
+    const base = isTeam() ? teamColor[teamOf(i)] : colorOf(i);
+    return `<g class="token notrans" id="tok${i}"><g class="sz"><ellipse cx="0" cy="15" rx="14" ry="5" fill="${base}" stroke="#fff" stroke-width="2"/><ellipse class="ring" cx="0" cy="15" rx="19" ry="8" stroke="#fff"/><g class="bob">${figure(p.av)}</g></g></g>`;
+  }).join('');
   drawTokens(false);
   requestAnimationFrame(() => document.querySelectorAll('.token').forEach(t => t.classList.remove('notrans')));
 }
 /* geseran bidak saat beberapa pemain berbagi kotak, menurut jumlahnya */
-const SPREAD = { 1: [[0, 0]], 2: [[-9, -4], [9, 4]], 3: [[-10, -8], [10, -8], [0, 10]], 4: [[-11, -10], [11, -10], [-11, 11], [11, 11]] };
+const SPREAD = { 1: [[0, 0]], 2: [[-13, 0], [13, 3]], 3: [[-14, -9], [14, -9], [0, 10]], 4: [[-14, -11], [14, -11], [-14, 12], [14, 12]] };
+const SCALE = [1, 1.3, 1.05, .85, .85];
 function drawTokens(slow) {
   if (!S) return;
   S.players.forEach((_, i) => {
@@ -1168,45 +1667,63 @@ function drawTokens(slow) {
     g.classList.toggle('slow', !!slow);
     g.classList.toggle('active', S.phase !== 'over' && S.turn === i);
     g.style.transform = `translate(${p.x + ox}px,${p.y + oy}px)`;
+    g.querySelector('.sz').setAttribute('transform', `scale(${SCALE[mates.length]})`);
   });
 }
 
 /* ================= LOGIKA (dijalankan di tuan rumah / mode lokal) =================
-   Kursi 0-1 adalah pasangan pertama, 2-3 pasangan kedua. "Lawan" di kartu = pasangan sekursi. */
+   4 pemain: kursi 0-1 satu tim, 2-3 tim lain. Giliran selang-seling antar tim. */
 let S = null;                 // state permainan
 let role = null;              // 'host' | 'guest' | 'local'
 let me = null;                // nomor kursi, atau null (lokal)
 const decks = {};
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const rival = i => i ^ 1;
+const isTeam = () => S.players.length === 4;
+const teamOf = i => isTeam() ? i >> 1 : i;
+const mate = i => i ^ 1;
+const rival = i => isTeam() ? (i + 2) % 4 : i ^ 1;
 const nameOf = i => S.players[i].name;
-function newGame(names, starter = 0, round = 1) {
-  return { round, turn: starter, phase: 'roll', again: false, card: null, move: null, moveSeq: 0, winner: null, log: [], cardSeq: 0,
-    players: names.map(name => ({ name, pos: 0, skips: 2, on: true })) };
+const colorOf = i => AV_COLORS[S.players[i].av.c][1];
+const teamColor = ['#ff5f8f', '#38c6ff'];
+const teamText = t => `${TEAMS[t].icon} ${TEAMS[t].name}`;
+function newGame(names, starter = 0, round = 1, win = 'one', avs = []) {
+  const av = uniqueAvs(names.map((_, i) => avs[i]));
+  return { v: 4, win, round, turn: starter, phase: 'roll', again: false, card: null, move: null, moveSeq: 0, pick: null, pickSeq: 0, winner: null, log: [], cardSeq: 0,
+    players: names.map((name, i) => ({ name, av: av[i], pos: 0, skips: 2, on: true })) };
 }
-function drawCard(cat, owner) {
-  if (!decks[cat] || !decks[cat].length) decks[cat] = shuffle(CARDS[cat].map((_, i) => i));
-  const raw = CARDS[cat][decks[cat].pop()], who = raw.who || 'me', opp = rival(owner);
-  const text = (raw.text || raw).replaceAll('{me}', nameOf(owner)).replaceAll('{other}', nameOf(opp));
+function drawCard(cat, owner, from) {
+  const set = isTeam() ? CARDS4 : CARDS, key = (isTeam() ? '4' : '2') + cat;
+  if (!decks[key] || !decks[key].length) decks[key] = shuffle(set[cat].map((_, i) => i));
+  const raw = set[cat][decks[key].pop()], who = raw.who || 'me';
+  const text = (raw.text || raw).replaceAll('{me}', nameOf(owner)).replaceAll('{other}', nameOf(rival(owner)))
+    .replaceAll('{mate}', nameOf(mate(owner))).replaceAll('{rival}', nameOf(rival(owner)));
   // answer: siapa yang menjawab. judge: siapa yang menilai / mengonfirmasi.
   let answer, judge;
-  if (who === 'all') { answer = cat === 'guess' ? S.players.map((_, i) => i) : [owner, opp]; judge = answer.slice(); }
-  else { answer = [who === 'other' ? opp : owner]; judge = [rival(answer[0])]; }
-  return { id: ++S.cardSeq, cat, text, owner, who, answer, judge, ready: [], ok: [], said: {}, stage: 'answer', tries: 0 };
+  if (who === 'all') { answer = cat === 'guess' ? S.players.map((_, i) => i) : [owner, rival(owner)]; judge = answer.slice(); }
+  else if (who === 'team') { answer = [owner, mate(owner)]; judge = [rival(owner)]; }
+  else if (who === 'mate') { answer = [mate(owner)]; judge = [owner]; }
+  else {
+    answer = [who === 'other' ? rival(owner) : owner];
+    // kartu manis di mode tim dinilai rekan setim, sisanya dinilai lawan
+    judge = [isTeam() && cat === 'naughty' ? mate(answer[0]) : rival(answer[0])];
+  }
+  return { id: ++S.cardSeq, cat, text, owner, from, who, answer, judge, ready: [], ok: [], said: {}, stage: 'answer', tries: 0 };
 }
 /* kursi yang sedang ditunggu tindakannya */
 function waitingFor() {
   if (!S || S.phase === 'over') return [];
-  if (S.phase === 'roll') return [S.turn];
+  if (S.phase === 'roll' || S.phase === 'pick') return [S.turn];
   const c = S.card;
   return c.stage === 'answer' ? c.answer.filter(i => !c.ready.includes(i)) : c.judge.filter(i => !c.ok.includes(i));
 }
 function addLog(t) { S.log.unshift(t); S.log.length = Math.min(S.log.length, 40); }
-function nextTurn(from) { S.turn = S.again ? from : (from + 1) % S.players.length; S.card = null; S.phase = 'roll'; }
-function hostRoll(by) {
-  if (!S || S.phase !== 'roll' || S.turn !== by) return;
-  const p = S.players[by], roll = 1 + Math.floor(Math.random() * 6);
-  const path = []; let pos = p.pos, target = pos + roll;
+function nextTurn(from) {
+  const order = isTeam() ? [0, 2, 1, 3] : [0, 1];
+  S.turn = S.again ? from : order[(order.indexOf(from) + 1) % order.length]; S.card = null; S.pick = null; S.phase = 'roll';
+}
+/* hasil bila bidak k maju sejauh roll (dipakai tuan rumah dan pratinjau pilihan) */
+function preview(k, roll) {
+  const path = []; let pos = S.players[k].pos, target = pos + roll;
   if (target <= LAST) { for (let i = pos + 1; i <= target; i++) path.push(i); }
   else {
     for (let i = pos + 1; i <= LAST; i++) path.push(i);
@@ -1216,19 +1733,43 @@ function hostRoll(by) {
   let final = target, jump = null;
   if (LADDERS[final]) { jump = { from: final, to: LADDERS[final], kind: 'ladder' }; final = jump.to; }
   else if (SNAKES[final]) { jump = { from: final, to: SNAKES[final], kind: 'snake' }; final = jump.to; }
-  p.pos = final;
-  S.move = { seq: ++S.moveSeq, by, roll, path, jump };
-  let line = `${p.name} 🎲 ${roll}, sampai kotak ${target}`;
-  if (jump) line += jump.kind === 'ladder' ? `, naik tangga ke ${final}` : `, tergelincir ke ${final}`;
-  addLog(line);
-  if (final === LAST) { S.phase = 'over'; S.winner = by; S.card = null; addLog(`${p.name} sampai duluan 🏆`); }
-  else {
-    const cat = jump ? (jump.kind === 'ladder' ? 'praise' : 'oops') : CARD_TILES[final];
-    S.again = roll === 6;
-    if (cat) { S.card = drawCard(cat, by); S.phase = 'card'; }
-    else nextTurn(by);
-  }
+  const bump = final > 1 && final < LAST ? S.players.map((_, i) => i).filter(i => teamOf(i) !== teamOf(k) && S.players[i].pos === final) : [];
+  return { path, target, jump, final, bump };
+}
+const movable = by => (isTeam() ? [by, mate(by)] : [by]).filter(k => S.players[k].pos < LAST);
+function hostRoll(by) {
+  if (!S || S.phase !== 'roll' || S.turn !== by) return;
+  const roll = 1 + Math.floor(Math.random() * 6), opts = movable(by);
+  if (opts.length > 1) {
+    S.phase = 'pick'; S.pick = { n: ++S.pickSeq, by, roll };
+    addLog(`${nameOf(by)} 🎲 ${roll}, memilih bidak`);
+  } else doMove(by, opts[0], roll, false);
   publish();
+}
+function hostMove(by, k) {
+  if (!S || S.phase !== 'pick' || S.turn !== by || !movable(by).includes(k)) return;
+  const { roll } = S.pick;
+  doMove(by, k, roll, true);
+  publish();
+}
+function doMove(roller, k, roll, rolled) {
+  const p = S.players[k], r = preview(k, roll);
+  p.pos = r.final;
+  r.bump.forEach(i => { S.players[i].pos = 1; });
+  S.move = { seq: ++S.moveSeq, by: k, roller, roll, rolled, path: r.path, jump: r.jump, bump: r.bump };
+  let line = roller === k ? `${p.name} 🎲 ${roll}, sampai kotak ${r.target}` : `${nameOf(roller)} 🎲 ${roll} untuk ${p.name}, sampai kotak ${r.target}`;
+  if (r.jump) line += r.jump.kind === 'ladder' ? `, naik tangga ke ${r.final}` : `, tergelincir ke ${r.final}`;
+  addLog(line);
+  if (r.bump.length) addLog(`💥 ${p.name} menendang ${r.bump.map(nameOf).join(' & ')} ke kotak 1`);
+  const won = r.final === LAST && (!isTeam() || S.win !== 'both' || S.players[mate(k)].pos === LAST);
+  S.pick = null;
+  if (won) { S.phase = 'over'; S.winner = k; S.card = null; addLog(`${isTeam() ? teamText(teamOf(k)) : p.name} menang 🏆`); }
+  else {
+    const cat = r.jump ? (r.jump.kind === 'ladder' ? 'praise' : 'oops') : CARD_TILES[r.final];
+    S.again = roll === 6;
+    if (cat) { S.card = drawCard(cat, k, roller); S.phase = 'card'; }
+    else nextTurn(roller);
+  }
 }
 function hostReady(by, text) {
   if (!S || S.phase !== 'card' || S.card.stage !== 'answer' || !waitingFor().includes(by)) return;
@@ -1243,21 +1784,21 @@ function hostApprove(by) {
   if (!S || S.phase !== 'card' || S.card.stage !== 'review' || !waitingFor().includes(by)) return;
   const c = S.card;
   c.ok.push(by);
-  addLog(c.who === 'all' ? `${nameOf(by)} mengonfirmasi jawaban bersama ${CATS[c.cat].icon}` : `${nameOf(by)} puas dengan jawaban ${nameOf(rival(by))} ${CATS[c.cat].icon}`);
-  if (!waitingFor().length) nextTurn(c.owner);
+  addLog(c.who === 'all' ? `${nameOf(by)} mengonfirmasi jawaban bersama ${CATS[c.cat].icon}` : `${nameOf(by)} puas dengan jawaban ${c.answer.map(nameOf).join(' & ')} ${CATS[c.cat].icon}`);
+  if (!waitingFor().length) nextTurn(c.from);
   publish();
 }
 function hostReject(by) {
   if (!S || S.phase !== 'card' || S.card.stage !== 'review' || !waitingFor().includes(by)) return;
-  const c = S.card, redo = rival(by);
-  c.ready = c.ready.filter(i => i !== redo); c.ok = []; c.stage = 'answer'; c.tries++;
-  addLog(`${nameOf(by)} belum puas, ${nameOf(redo)} menjawab lagi`);
+  const c = S.card, redo = c.who === 'all' ? [rival(by)] : c.answer;
+  c.ready = c.ready.filter(i => !redo.includes(i)); c.ok = []; c.stage = 'answer'; c.tries++;
+  addLog(`${nameOf(by)} belum puas, ${redo.map(nameOf).join(' & ')} menjawab lagi`);
   publish();
 }
 function hostSkip(by) {
   if (!S || S.phase !== 'card' || S.card.stage !== 'answer' || !waitingFor().includes(by) || S.players[by].skips < 1) return;
   S.players[by].skips--;
-  S.card = drawCard(S.card.cat, S.card.owner);
+  S.card = drawCard(S.card.cat, S.card.owner, S.card.from);
   addLog(`${nameOf(by)} mengganti kartu`);
   publish();
 }
@@ -1266,20 +1807,21 @@ const stuckOn = () => role === 'host' && S.players.length > 2 ? waitingFor().fil
 function hostForce() {
   const stuck = stuckOn(); if (!stuck.length) return;
   addLog(`Dilewati karena ${stuck.map(nameOf).join(', ')} terputus`);
-  S.again = false; nextTurn(S.phase === 'card' ? S.card.owner : S.turn);
+  S.again = false; nextTurn(S.phase === 'card' ? S.card.from : S.turn);
   publish();
 }
 function hostReset() {
-  const n = S.players.length, starter = S.winner === null ? 0 : (S.winner + 1) % n, on = S.players.map(p => p.on), seq = S.moveSeq, cseq = S.cardSeq;
+  const n = S.players.length, starter = S.winner === null ? 0 : rival(S.winner), on = S.players.map(p => p.on), seq = S.moveSeq, cseq = S.cardSeq, pseq = S.pickSeq, win = S.win;
   for (const k in decks) delete decks[k];   // kocok ulang seluruh kartu
-  S = newGame(S.players.map(p => p.name), starter, S.round + 1);
+  S = newGame(S.players.map(p => p.name), starter, S.round + 1, win, S.players.map(p => p.av));
   S.players.forEach((p, i) => { p.on = on[i]; });
-  S.moveSeq = seq; S.cardSeq = cseq;
+  S.moveSeq = seq; S.cardSeq = cseq; S.pickSeq = pseq;
   publish();
 }
 function act(by, m) {
   switch (m.t) {
     case 'roll': hostRoll(by); break;
+    case 'move': hostMove(by, m.k); break;
     case 'ready': hostReady(by, m.text); break;
     case 'approve': hostApprove(by); break;
     case 'reject': hostReject(by); break;
@@ -1290,7 +1832,7 @@ function act(by, m) {
 }
 function dispatch(m) {
   if (role === 'guest') {
-    if (m.t === 'roll') { pending = true; setTimeout(() => { if (pending) { pending = false; render(); } }, 3000); }
+    if (m.t === 'roll' || m.t === 'move') { pending = true; setTimeout(() => { if (pending) { pending = false; render(); } }, 3000); }
     send(m);
   } else act(role === 'local' && m.t !== 'restart' ? (waitingFor()[0] ?? 0) : 0, m);
 }
@@ -1300,7 +1842,7 @@ const els = {
   lobby: $('#lobby'), wait: $('#wait'), game: $('#game'), players: $('#players'), status: $('#status'), sub: $('#substatus'),
   die: $('#die'), sheet: $('#sheet'), over: $('#over'), banner: $('#banner'), log: $('#log')
 };
-let shown = [0, 0], lastSeq = 0, animating = false, pending = false, animQ = Promise.resolve();
+let shown = [0, 0], lastSeq = 0, lastPick = 0, animating = false, pending = false, animQ = Promise.resolve();
 let gen = 0;                  // naik setiap keluar ruangan, membatalkan animasi dan sambungan lama
 let lastStage = '', shownCardId = 0, shownWin = false, lastNeed = '', netMsg = '';
 function show(name) { for (const k of ['lobby', 'wait', 'game']) els[k].hidden = k !== name; if (name === 'lobby') renderResume(); }
@@ -1330,15 +1872,17 @@ function render() {
   if (!S) return;
   const over = S.phase === 'over', n = S.players.length;
   els.players.classList.toggle('four', n > 2);
-  els.players.innerHTML = S.players.map((p, i) => `<div class="pl ${S.turn === i && !over ? 'on' : ''}" style="--c:${COLORS[i]}"><span class="dot">${esc(initials(p.name))}</span><div class="who"><b>${esc(p.name)}${me === i ? ' (kamu)' : ''}</b><small><span class="pos">${posText(i)}</span>${p.on ? '' : ' · <span class="off">terputus</span>'}</small></div></div>`).join('');
+  els.players.innerHTML = S.players.map((p, i) => `<div class="pl ${S.turn === i && !over ? 'on' : ''}" style="--c:${colorOf(i)}"><span class="dot">${avSvg(p.av)}</span><div class="who"><b>${n > 2 ? TEAMS[teamOf(i)].icon + ' ' : ''}${esc(p.name)}${me === i ? ' (kamu)' : ''}</b><small><span class="pos">${posText(i)}</span>${p.on ? '' : ' · <span class="off">terputus</span>'}</small></div></div>`).join('');
   drawTokens(false);
   const mine = role === 'local' || S.turn === me, online = role === 'local' || (role === 'guest' ? !!conn : n > 2 || S.players[1].on);
+  renderPick(mine && online);
   const canRoll = S.phase === 'roll' && !animating && mine && !pending && online;
   els.die.disabled = !canRoll;
   els.die.classList.toggle('ready', canRoll);
   let st = '', sub = '';
-  if (over) { st = `${nameOf(S.winner)} sampai duluan!`; sub = 'Selamat. Hadiah menunggu di kartu pemenang.'; }
-  else if (animating) st = `${nameOf(S.move ? S.move.by : S.turn)} melangkah…`;
+  if (over) { st = isTeam() ? `${teamText(teamOf(S.winner))} menang!` : `${nameOf(S.winner)} sampai duluan!`; sub = 'Selamat. Hadiah menunggu di kartu pemenang.'; }
+  else if (animating) st = S.phase === 'pick' ? `${nameOf(S.turn)} mengocok dadu…` : `${nameOf(S.move ? S.move.by : S.turn)} melangkah…`;
+  else if (S.phase === 'pick') { st = mine ? `Dadu ${S.pick.roll}! Pilih bidak.` : `${nameOf(S.turn)} dapat ${S.pick.roll}, memilih bidak…`; sub = mine ? 'Jalankan bidakmu atau bantu rekan.' : ''; }
   else if (S.phase === 'card') {
     const names = waitingFor().map(nameOf).join(', ');
     if (S.card.stage === 'answer') { st = `${names} menjawab kartu…`; sub = 'Ngobrol dulu lewat telepon.'; }
@@ -1353,11 +1897,25 @@ function render() {
   // bunyi dan notifikasi hanya saat berganti menjadi "kamu yang ditunggu"
   const need = needsMe() ? [S.round, S.moveSeq, S.phase, S.card ? S.card.id + S.card.stage + S.card.tries : ''].join('-') : '';
   if (need && need !== lastNeed) {
-    const body = S.phase === 'roll' ? 'Giliranmu mengocok dadu.' : S.card.stage === 'answer' ? 'Ada kartu yang menunggu jawabanmu.' : 'Jawaban sudah siap kamu nilai.';
-    if (S.phase === 'roll' || S.card.stage === 'review') snd.play('turn');
+    const body = S.phase === 'roll' ? 'Giliranmu mengocok dadu.' : S.phase === 'pick' ? 'Pilih bidak yang dijalankan.' : S.card.stage === 'answer' ? 'Ada kartu yang menunggu jawabanmu.' : 'Jawaban sudah siap kamu nilai.';
+    if (S.phase !== 'card' || S.card.stage === 'review') snd.play('turn');
     notify(body);
   }
   lastNeed = need;
+}
+function renderPick(allowed) {
+  const el = $('#pick'), vis = S.phase === 'pick' && !animating && allowed && !pending;
+  el.hidden = !vis; if (!vis) return;
+  const { by, roll } = S.pick;
+  el.innerHTML = `<p>🎲 ${roll}. Bidak siapa yang jalan?</p>` + movable(by).map(k => {
+    const r = preview(k, roll);
+    let t = `${S.players[k].pos ? 'kotak ' + S.players[k].pos : 'Mulai'} → kotak ${r.final}`;
+    if (r.jump) t += r.jump.kind === 'ladder' ? ' 🪜 naik tangga' : ' 🐍 kena ular';
+    else if (CARD_TILES[r.final]) t += ` ${CATS[CARD_TILES[r.final]].icon}`;
+    if (r.bump.length) t += ` · 💥 tendang ${r.bump.map(nameOf).join(' & ')}`;
+    if (r.final === LAST) t += ' · 🏁 sampai';
+    return `<button type="button" class="btn" data-k="${k}" style="--c:${colorOf(k)}">${k === by ? 'Bidakku' : 'Bantu'}: ${esc(nameOf(k))}<small>${esc(t)}</small></button>`;
+  }).join('');
 }
 function posText(i) { return `${shown[i] ? 'Kotak ' + shown[i] : 'Mulai'} · ♡ ${S.players[i].skips}`; }
 function renderBanner() {
@@ -1381,7 +1939,7 @@ function renderCard() {
   if (shownCardId !== c.id) {
     shownCardId = c.id; lastStage = '';
     const by = !joint ? nameOf(c.answer[0]) : c.answer.length === S.players.length ? 'semua pemain' : c.answer.map(nameOf).join(' & ');
-    $('#pc-cat').innerHTML = `${CATS[c.cat].name}<b>Dijawab ${esc(by)}</b>`;
+    $('#pc-cat').innerHTML = `${isTeam() ? CATNAME4[c.cat] : CATS[c.cat].name}<b>Dijawab ${esc(by)}</b>`;
     $('#pc-stamp').textContent = CATS[c.cat].icon;
     $('#pc-text').textContent = c.text;
     $('#pc-input').value = '';
@@ -1396,11 +1954,11 @@ function renderCard() {
     if (c.stage === 'answer') { done = c.ready.includes(i); t = done ? 'sudah menjawab ✓' : c.answer.includes(i) ? 'menjawab…' : 'menilai nanti'; }
     else if (c.judge.includes(i)) { done = c.ok.includes(i); t = done ? (joint ? 'konfirmasi ✓' : 'puas ✓') : joint ? 'belum konfirmasi' : 'menilai…'; }
     else { done = true; t = 'sudah menjawab ✓'; }
-    return `<li class="${done ? 'done' : ''}" style="--c:${COLORS[i]}"><i></i>${esc(nameOf(i))}: ${t}</li>`;
+    return `<li class="${done ? 'done' : ''}" style="--c:${colorOf(i)}"><i></i>${esc(nameOf(i))}: ${t}</li>`;
   }).join('');
 
   $('#pc-answer').hidden = !(role !== 'local' && canAnswer);
-  $('#pc-input-label').textContent = joint ? 'Tulis jawabanmu kalau mau. Baru terbuka setelah semua menjawab.' : 'Mau menjawab lewat tulisan juga? Pasanganmu akan melihatnya.';
+  $('#pc-input-label').textContent = joint ? 'Tulis jawabanmu kalau mau. Baru terbuka setelah semua menjawab.' : 'Mau menjawab lewat tulisan juga? Pemain lain akan melihatnya.';
   // kartu bersama: tulisan orang lain disembunyikan sampai semua selesai
   const open = Object.keys(c.said).map(Number).filter(i => c.stage === 'review' || (c.ready.includes(i) && i === me));
   $('#pc-said').hidden = !open.length;
@@ -1421,7 +1979,7 @@ function renderCard() {
   waitEl.textContent = netMsg ? 'Sambungan terputus, sedang menyambung ulang…' : c.stage === 'answer' ? `Menunggu ${names} menjawab${c.tries ? ' lagi' : ''}…` : `Menunggu ${names} ${joint ? 'mengonfirmasi' : 'menilai'}…`;
   $('#pc-hint').textContent = c.stage === 'answer'
     ? canAnswer ? (joint ? 'Setiap pemain menjawab sendiri, lalu saling mengonfirmasi.' : 'Jawab lewat telepon atau video call. Boleh singkat, yang penting jujur.') : 'Dengarkan jawabannya baik-baik ya.'
-    : canJudge ? `Puaskah ${who || 'kamu'} dengan jawaban ${nameOf(rival(actor))}? Kalau belum, minta dijawab lagi.` : 'Semua jawaban sudah masuk.';
+    : canJudge ? `Puaskah ${who || 'kamu'} dengan jawaban ${c.answer.map(nameOf).join(' & ')}? Kalau belum, minta dijawab lagi.` : 'Semua jawaban sudah masuk.';
 }
 function renderOver() {
   const vis = S.phase === 'over' && !animating;
@@ -1429,9 +1987,11 @@ function renderOver() {
   if (!vis) { shownWin = false; return; }
   if (!shownWin) {
     shownWin = true;
-    $('#win-title').textContent = `${nameOf(S.winner)} menang!`;
-    $('#win-hint').textContent = `Hadiah untuk ${nameOf(S.winner)}. Pilih satu, ${nameOf(rival(S.winner))} wajib menurutinya:`;
-    $('#win-list').innerHTML = shuffle(REWARDS.slice()).slice(0, 3).map(r => `<li>${esc(r)}</li>`).join('');
+    const t = teamOf(S.winner), four = isTeam();
+    $('#win-title').textContent = `${four ? teamText(t) : nameOf(S.winner)} menang!`;
+    const names = k => `${nameOf(2 * k)} & ${nameOf(2 * k + 1)}`;
+    $('#win-hint').textContent = four ? `Hadiah untuk ${names(t)}. Pilih satu, ${names(1 - t)} wajib menurutinya:` : `Hadiah untuk ${nameOf(S.winner)}. Pilih satu, ${nameOf(rival(S.winner))} wajib menurutinya:`;
+    $('#win-list').innerHTML = shuffle((four ? REWARDS4 : REWARDS).slice()).slice(0, 3).map(r => `<li>${esc(r)}</li>`).join('');
     snd.play('win'); confetti();
   }
 }
@@ -1459,16 +2019,28 @@ async function rollAnim(final) {
   while (performance.now() < end && !document.hidden) { setFace(1 + Math.floor(Math.random() * 6)); await sleep(80); }
   els.die.classList.remove('rolling'); setFace(final); await sleep(380);
 }
+async function animateDice(roll, g) {
+  if (g !== gen || !S) return;
+  animating = true; render();
+  if (!document.hidden) await rollAnim(roll); else setFace(roll);
+  if (g !== gen) return;
+  animating = false; render();
+}
 async function animate(ev, g) {
   if (g !== gen || !S) return;
   animating = true; render();
   const skip = () => document.hidden || g !== gen;
-  if (!skip()) await rollAnim(ev.roll); else setFace(ev.roll);
+  if (!skip() && !ev.rolled) await rollAnim(ev.roll); else setFace(ev.roll);
   let k = 0;
   for (const sq of ev.path) { if (skip()) break; shown[ev.by] = sq; drawTokens(false); snd.play('step', k++); showPos(); await sleep(270); }
   if (ev.jump && !skip()) {
     await sleep(300);
     if (!skip()) { snd.play(ev.jump.kind); shown[ev.by] = ev.jump.to; drawTokens(true); await sleep(1050); }
+  }
+  if (ev.bump && ev.bump.length && g === gen && S) {
+    const text = `💥 ${nameOf(ev.by)} menendang ${ev.bump.map(nameOf).join(' & ')} ke kotak 1!`;
+    toast(text);
+    if (!skip()) { await sleep(250); snd.play('snake'); ev.bump.forEach(i => { shown[i] = 1; }); drawTokens(true); showPos(); await sleep(1050); }
   }
   if (g !== gen || !S) return;
   if (!S.move || S.move.seq === ev.seq) { shown = S.players.map(p => p.pos); animating = false; }
@@ -1477,11 +2049,16 @@ async function animate(ev, g) {
 function showPos() { if (S) els.players.querySelectorAll('.pos').forEach((el, i) => { el.textContent = posText(i); }); }
 function ingest(newS, first) {
   S = newS; pending = false;
-  if (first) { animating = false; lastSeq = S.moveSeq; shown = S.players.map(p => p.pos); buildTokens(); render(); return; }
+  if (first) { animating = false; lastSeq = S.moveSeq; lastPick = S.pickSeq; if (S.pick) setFace(S.pick.roll); shown = S.players.map(p => p.pos); buildTokens(); render(); return; }
   if (S.move && S.move.seq > lastSeq) {
     lastSeq = S.move.seq; const ev = S.move, g = gen;
     animating = true;
     animQ = animQ.then(() => animate(ev, g));
+  }
+  if (S.pick && S.pick.n > lastPick) {
+    lastPick = S.pick.n; const roll = S.pick.roll, g = gen;
+    animating = true;
+    animQ = animQ.then(() => animateDice(roll, g));
   }
   if (!S.move && !animating) shown = S.players.map(p => p.pos);
   render();
@@ -1495,7 +2072,7 @@ function publish() {
 /* ================= JARINGAN (PeerJS, antar-browser) =================
    Tuan rumah menjadi pusat: setiap tamu tersambung ke tuan rumah, yang meneruskan pesan. */
 const PREFIX = 'tanggarindu-';
-let peer = null, conn = null, roomCode = '', myName = '', size = 2, token = '';
+let peer = null, conn = null, roomCode = '', myName = '', size = 2, token = '', winRule = 'one';
 let seats = [];               // tuan rumah: [{ name, cid, conn } | null]
 const rid = () => Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 12);
 const cid = rid();            // identitas tab ini, dipakai saat menyambung ulang
@@ -1551,7 +2128,8 @@ async function createRoom() {
     for (let i = 0; i < 5 && !p; i++) { roomCode = newCode(); try { p = await openPeer(PREFIX + roomCode, token); } catch (e) { if (e.type !== 'unavailable-id') throw e; } }
     if (!p) throw { type: 'unavailable-id' };
     size = Number($('input[name=size]:checked').value);
-    seats = Array(size).fill(null); seats[0] = { name: myName };
+    winRule = $('input[name=win]:checked').value;
+    seats = Array(size).fill(null); seats[0] = { name: myName, av: myAv };
     S = null; becomeHost(p); saveSession(); renderWait();
   } catch (e) { role = null; lobbyMsg(netErr(e)); }
   setBusy(false);
@@ -1580,7 +2158,7 @@ function seatGuest(c, m) {
   if (i < 0) i = S ? find((s, k) => !isOn(k)) : find(s => !s);
   if (i < 0) { c.send({ t: 'full' }); setTimeout(() => shut(c), 400); return; }
   const old = seats[i] && seats[i].conn;
-  seats[i] = { name: uniqueName(nm, seats.filter((s, k) => s && k !== i).map(s => s.name)), cid: id, conn: c };
+  seats[i] = { name: uniqueName(nm, seats.filter((s, k) => s && k !== i).map(s => s.name)), cid: id, conn: c, av: cleanAv(m.av, i) };
   if (old && old !== c) { try { old.send({ t: 'replaced' }); } catch (x) { /* abaikan */ } setTimeout(() => shut(old), 400); }
   c.seen = Date.now();
   snd.play('join');
@@ -1595,18 +2173,18 @@ function dropGuest(c) {
   else { seats[i] = null; sendLobby(); }
 }
 function sendLobby() {
-  const names = seats.map(s => s && s.name);
-  for (let i = 1; i < size; i++) sendTo(i, { t: 'lobby', seats: names, you: i });
+  const names = seats.map(s => s && s.name), avs = seats.map(s => s && s.av);
+  for (let i = 1; i < size; i++) sendTo(i, { t: 'lobby', seats: names, avs, you: i });
   saveSession(); renderWait();
 }
 function startGame() {
   if (seats.some((s, i) => i && !isOn(i))) return;
-  S = newGame(seats.map(s => s.name));
+  S = newGame(seats.map(s => s.name), 0, 1, winRule, seats.map(s => s.av));
   startUI(); ingest(S, true); publish();
 }
 function onHostData(i, m) {
   if (m.t === 'seat') { const k = m.i; if (!S && Number.isInteger(k) && k > 0 && k < size && !seats[k]) { seats[k] = seats[i]; seats[i] = null; sendLobby(); } }
-  else if (['roll', 'ready', 'approve', 'reject', 'skip', 'again', 'restart'].includes(m.t)) act(i, m);
+  else if (['roll', 'move', 'ready', 'approve', 'reject', 'skip', 'again', 'restart'].includes(m.t)) act(i, m);
   else if (SOCIAL.includes(m.t)) relay(i, m);
 }
 let askingRestart = false;
@@ -1667,7 +2245,7 @@ async function linkGuest(g) {
     const fail = e => { clearTimeout(tm); kill(p); reject(e); };
     const tm = setTimeout(() => fail({ type: 'timeout' }), 15000);
     p.on('error', e => { if (!c.open) fail(e); });
-    c.on('open', () => { clearTimeout(tm); if (g !== gen) { kill(p); return reject({ type: 'gone' }); } c.seen = Date.now(); watch(c); conn = c; c.send({ t: 'hello', name: myName, cid: myCid }); resolve(); });
+    c.on('open', () => { clearTimeout(tm); if (g !== gen) { kill(p); return reject({ type: 'gone' }); } c.seen = Date.now(); watch(c); conn = c; c.send({ t: 'hello', name: myName, cid: myCid, av: myAv }); resolve(); });
     c.on('data', m => { c.seen = Date.now(); if (conn === c && g === gen) onGuestData(m); });
     c.on('close', () => { if (conn === c && g === gen) onGuestClose(); });
     c.on('error', () => { /* ditangani oleh close */ });
@@ -1682,7 +2260,7 @@ function onGuestData(m) {
     if (needSync) { needSync = false; gen2(); }
     ingest(m.s, first); saveSession();
   }
-  else if (m.t === 'lobby') { me = m.you; netMsg = ''; retry = 0; needSync = false; size = m.seats.length; seats = m.seats.map(n => n && { name: n }); renderWait(); }
+  else if (m.t === 'lobby') { me = m.you; netMsg = ''; retry = 0; needSync = false; size = m.seats.length; seats = m.seats.map((n, i) => n && { name: n, av: cleanAv(m.avs && m.avs[i], i) }); renderWait(); }
   else if (['react', 'chat', 'photo', 'got', 'seen', 'lost'].includes(m.t)) onSocial(m);
   else if (m.t === 'note') toast(String(m.text).slice(0, 120));
   else if (m.t === 'full') kicked('Ruangan itu sudah penuh.');
@@ -1739,15 +2317,16 @@ const tab = {
 };
 function saveSession() {
   if (!role) return;
-  tab.set({ role, roomCode, myName, size, token, cid: myCid, S: role === 'guest' ? null : S, seats: role === 'host' ? seats.map(s => s && { name: s.name, cid: s.cid }) : null });
+  tab.set({ v: 4, win: winRule, role, roomCode, myName, size, token, cid: myCid, S: role === 'guest' ? null : S, seats: role === 'host' ? seats.map(s => s && { name: s.name, cid: s.cid, av: s.av }) : null });
 }
 function renderResume() {
-  const s = tab.get(), ok = !!s && (s.S || s.role !== 'local');
+  const s = tab.get(), ok = !!s && s.v === 4 && (s.S || s.role !== 'local');
   $('#resume').hidden = !ok; if (!ok) return;
   $('#resume-text').textContent = s.role === 'local' ? `Permainan ${s.S.players.map(p => p.name).join(', ')} masih tersimpan.` : `Ruangan ${s.roomCode} masih bisa dilanjutkan.`;
 }
 async function resume() {
-  const s = tab.get(); if (!s) return;
+  const s = tab.get(); if (!s || s.v !== 4) return;
+  winRule = s.win;
   lobbyMsg(''); myName = s.myName; roomCode = s.roomCode; size = s.size; token = s.token; myCid = s.cid || cid;
   if (s.role === 'local') { role = 'local'; me = null; S = s.S; startUI(); ingest(S, true); return; }
   if (s.role === 'guest') return enterAsGuest(roomCode);
@@ -1772,37 +2351,39 @@ function waitStatus() {
 function renderWait() {
   const four = size > 2, full = seats.every(Boolean);
   $('#wait-code').textContent = roomCode;
-  $('#wait-lead').textContent = four ? 'Kirim kode atau tautan ini ke tiga pemain lain. Yang sebaris adalah pasangan; ketuk kursi kosong untuk pindah.' : 'Kirim kode atau tautan ini ke pasanganmu. Permainan mulai begitu dia masuk.';
+  $('#wait-lead').textContent = four ? 'Kirim kode atau tautan ini ke tiga pemain lain. Yang sebaris adalah satu tim (🌹 atas, 🌊 bawah); ketuk kursi kosong untuk pindah.' : 'Kirim kode atau tautan ini ke pasanganmu. Permainan mulai begitu dia masuk.';
   $('#seats').hidden = !four;
   if (four) {
-    const seat = i => seats[i] ? `<div class="seat" style="border-color:${COLORS[i]}">${esc(seats[i].name)}${i === me ? ' (kamu)' : ''}</div>`
+    const seat = i => seats[i] ? `<div class="seat" style="border-color:${teamColor[i >> 1]}">${avSvg(cleanAv(seats[i].av, i))}${esc(seats[i].name)}${i === me ? ' (kamu)' : ''}</div>`
       : role === 'guest' ? `<button type="button" class="seat free" data-seat="${i}">Pindah ke sini</button>` : '<div class="seat free">Kosong</div>';
-    $('#seats').innerHTML = [0, 2].map(i => `<div class="couple">${seat(i)}<span aria-hidden="true">♡</span>${seat(i + 1)}</div>`).join('');
+    $('#seats').innerHTML = [0, 2].map(i => `<div class="couple">${seat(i)}<span aria-hidden="true">${TEAMS[i / 2].icon}</span>${seat(i + 1)}</div>`).join('');
   }
   $('#btn-start').hidden = !(four && role === 'host' && full);
   $('#btn-copy').classList.toggle('btn-primary', !full);
   $('#wait-status').textContent = waitStatus();
   show('wait'); bg.enter();
 }
+function showReacts(open) { $('#reacts').hidden = !open; $('#btn-react').setAttribute('aria-expanded', open); }
 function startUI() {
   $('#room-code').textContent = roomCode;
   $('#btn-room').hidden = role === 'local';
-  $('#reacts').hidden = $('#btn-chat').hidden = $('[data-do=chat]').hidden = role === 'local';
+  $('#btn-react').hidden = $('#btn-chat').hidden = $('[data-do=chat]').hidden = role === 'local';
+  $('#actions').classList.toggle('local', role === 'local'); showReacts(false);
   lastNeed = ''; shownCardId = 0; shownWin = false;
   show('game'); buildBoard(); bg.enter();
 }
 function startLocal() {
   const n = Number($('input[name=lsize]:checked').value), names = [];
   for (let i = 1; i <= n; i++) names.push(uniqueName(cleanName($('#in-p' + i).value) || 'Pemain ' + i, names));
-  role = 'local'; me = null; S = newGame(names); startUI(); saveSession(); ingest(S, true);
+  role = 'local'; me = null; S = newGame(names, 0, 1, $('input[name=lwin]:checked').value, localAvs); startUI(); saveSession(); ingest(S, true);
 }
 /* keep = permainan bisa dilanjutkan lagi dari lobi */
 function leave(keep) {
   if (role === 'host') { if (!keep) for (let i = 1; i < seats.length; i++) sendTo(i, { t: 'bye' }); const old = seats; setTimeout(() => old.forEach(s => s && shut(s.conn)), 300); }
   gen++;
   cleanupNet(); if (!keep) tab.set(null);
-  S = null; role = null; me = null; seats = []; pending = false; needSync = false; linking = false; retry = 0; gen2(); lastSeq = 0; shownCardId = 0; shownWin = false; lastNeed = '';
-  closePhoto(); resetChat(); inbox.length = 0; renderInbox(); closeViewer(); if ($('#confirm').open) $('#confirm').close('');
+  S = null; role = null; me = null; seats = []; lastPick = 0; pending = false; needSync = false; linking = false; retry = 0; gen2(); lastSeq = 0; shownCardId = 0; shownWin = false; lastNeed = '';
+  closeSettings(); closePhoto(); resetChat(); inbox.length = 0; renderInbox(); closeViewer(); if ($('#confirm').open) $('#confirm').close('');
   els.banner.hidden = true; els.sheet.hidden = true; els.over.hidden = true; snd.duck(false); bg.exit(); lobbyMsg(''); show('lobby'); scrollTo(0, 0);
   history.replaceState(null, '', location.pathname);
 }
@@ -2077,13 +2658,54 @@ document.addEventListener('click', () => bg.play(), { capture: true });
 
 /* ================= EVENT ================= */
 const on = (sel, ev, f) => $(sel).addEventListener(ev, f);
+function openSettings() { $('#settings').showModal(); }
+const closeSettings = () => { if ($('#settings').open) $('#settings').close(); };
+on('#btn-settings', 'click', openSettings);
+// Home, Restart, Aturan, Latar membuka jendela lain: tutup Pengaturan dulu
+['#btn-home', '#btn-restart', '#btn-rules', '#btn-bg'].forEach(sel => on(sel, 'click', closeSettings));
+on('#btn-react', 'click', () => showReacts($('#reacts').hidden));
+on('#pick', 'click', e => { const b = e.target.closest('[data-k]'); if (b) { snd.play('click'); dispatch({ t: 'move', k: Number(b.dataset.k) }); if (role === 'guest') render(); } });
 on('#form-lobby', 'submit', e => { e.preventDefault(); const c = $('#in-code').value.trim(); c ? joinRoom(c) : createRoom(); });
 on('#btn-create', 'click', createRoom);
 on('#btn-join', 'click', () => joinRoom($('#in-code').value));
 on('#btn-local', 'click', startLocal);
 on('#btn-resume', 'click', resume);
 on('#btn-forget', 'click', () => { tab.set(null); renderResume(); });
-document.querySelectorAll('input[name=lsize]').forEach(r => r.addEventListener('change', () => { $('#more-players').hidden = $('input[name=lsize]:checked').value !== '4'; }));
+function loadAv(key, i) { try { return cleanAv(JSON.parse(store.get(key)), i); } catch { return cleanAv(null, i); } }
+let myAv = loadAv('tr.av', 0), picking = 'self';
+const localAvs = AV_DEF.map((_, i) => loadAv('tr.av' + i, i));
+const avOf = k => k === 'self' ? myAv : localAvs[k];
+function renderAvButtons() {
+  document.querySelectorAll('[data-av]').forEach(b => {
+    const self = b.dataset.av === 'self', a = avOf(self ? 'self' : +b.dataset.av);
+    b.innerHTML = avSvg(a) + (self ? `<span>Bidakmu: ${AV_NAMES[a.g][a.s]} · ganti</span>` : '');
+  });
+}
+function renderPicker() {
+  const a = avOf(picking);
+  $('#av-big').innerHTML = avSvg(a, '');
+  document.querySelectorAll('input[name=gender]').forEach(r => { r.checked = r.value === a.g; });
+  $('#av-shapes').innerHTML = AV_NAMES[a.g].map((n, s) => `<button type="button" data-s="${s}" aria-pressed="${s === a.s}">${avSvg({ ...a, s })}${n}</button>`).join('');
+  $('#av-colors').innerHTML = AV_COLORS.map(([n, hex], c) => `<button type="button" class="sw" data-c="${c}" style="--c:${hex}" aria-label="${n}" title="${n}" aria-pressed="${c === a.c}"></button>`).join('');
+}
+function setAv(change) {
+  Object.assign(avOf(picking), change);
+  store.set(picking === 'self' ? 'tr.av' : 'tr.av' + picking, JSON.stringify(avOf(picking)));
+  renderPicker(); renderAvButtons();
+}
+document.querySelectorAll('[data-av]').forEach(b => b.addEventListener('click', () => { picking = b.dataset.av === 'self' ? 'self' : +b.dataset.av; renderPicker(); $('#avatar').showModal(); }));
+document.querySelectorAll('input[name=gender]').forEach(r => r.addEventListener('change', () => setAv({ g: r.value })));
+on('#av-shapes', 'click', e => { const b = e.target.closest('[data-s]'); if (b) setAv({ s: +b.dataset.s }); });
+on('#av-colors', 'click', e => { const b = e.target.closest('[data-c]'); if (b) setAv({ c: +b.dataset.c }); });
+renderAvButtons();
+function syncLobby() {
+  const l4 = $('input[name=lsize]:checked').value === '4';
+  $('#more-players').hidden = $('#win-local').hidden = !l4;
+  $('#p1-note').textContent = $('#p2-note').textContent = l4 ? '(🌹 Tim Mawar)' : '';
+  $('#win-online').hidden = $('input[name=size]:checked').value !== '4';
+}
+document.querySelectorAll('input[name=lsize],input[name=size]').forEach(r => r.addEventListener('change', syncLobby));
+syncLobby();
 on('#guide', 'toggle', e => store.set('tr.guide', e.currentTarget.open ? '1' : '0'));
 on('#btn-start', 'click', startGame);
 on('#btn-cancel', 'click', () => leave(false));
@@ -2097,7 +2719,7 @@ on('#pc-approve', 'click', () => { snd.play('good'); dispatch({ t: 'approve' });
 on('#pc-reject', 'click', () => { snd.play('nope'); dispatch({ t: 'reject' }); });
 on('#pc-skip', 'click', () => dispatch({ t: 'skip' }));
 on('#pc-force', 'click', hostForce);
-on('.pc-tools', 'click', e => { const b = e.target.closest('[data-do]'); if (b) ({ chat: openChat, photo: openPhoto, restart: askRestart, home: goHome })[b.dataset.do](); });
+on('.pc-tools', 'click', e => { const b = e.target.closest('[data-do]'); if (b) ({ chat: openChat, photo: openPhoto, settings: openSettings })[b.dataset.do](); });
 on('#btn-again', 'click', () => dispatch({ t: 'again' }));
 on('#btn-quit', 'click', goHome);
 on('#btn-home', 'click', goHome);
@@ -2138,7 +2760,7 @@ $('#in-name').value = $('#in-p1').value = store.get('tr.name') || '';
 const roomParam = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
 if (roomParam) { $('#in-code').value = roomParam; $('#btn-join').classList.add('btn-primary'); $('#btn-create').classList.remove('btn-primary'); }
 renderResume();
-window.__tr = { get S() { return S; }, get role() { return role; }, get me() { return me; }, snd, CARDS, LADDERS, SNAKES, CARD_TILES };
+window.__tr = { CARDS4, get S() { return S; }, get role() { return role; }, get me() { return me; }, snd, CARDS, LADDERS, SNAKES, CARD_TILES };
 })();
 </script>
 </body>
