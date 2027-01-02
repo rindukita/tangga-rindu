@@ -2052,7 +2052,7 @@ const LOCAL = {
    { "who": "other",
     "text": "Naik tangga! {other} menyebut satu kelebihan {me}." },
    { "who": "other",
-    "text": "Naik tangga! {other} memberi {me} gelar kehormatan." },
+    "text": "Naik tangga! {other} memberi {me} julukan lucu yang keren." },
    { "who": "other",
     "text": "Naik tangga! {other} tos dengan {me} dan memujinya." },
    { "who": "other",
@@ -2064,9 +2064,9 @@ const LOCAL = {
    { "who": "other",
     "text": "Naik tangga! {other} mengambilkan camilan untuk {me}." },
    { "who": "other",
-    "text": "Naik tangga! {other} memberi {me} pidato penghargaan 10 detik." },
+    "text": "Naik tangga! {other} jadi wartawan dan mewawancarai {me} soal kemenangannya." },
    { "who": "other",
-    "text": "Naik tangga! {other} membungkuk hormat pada {me}." },
+    "text": "Naik tangga! {other} mengipasi {me} seperti melayani sultan." },
    { "who": "other",
     "text": "Naik tangga! {other} memuji {me} dengan pantun." },
    { "who": "other",
@@ -2074,13 +2074,13 @@ const LOCAL = {
    { "who": "other",
     "text": "Naik tangga! {other} memijat bahu {me} sebentar." },
    { "who": "other",
-    "text": "Naik tangga! {other} memperkenalkan {me} seperti bintang tamu." },
+    "text": "Naik tangga! {other} menyoraki {me} seperti suporter bola." },
    { "who": "other",
     "text": "Naik tangga! {other} menyebut hal yang ia pelajari dari {me}." },
    { "who": "other",
     "text": "Naik tangga! {other} membuat yel dari nama {me}." },
    { "who": "other",
-    "text": "Naik tangga! {other} memberi hormat ala paskibra." },
+    "text": "Naik tangga! {other} menyanyikan lagu kemenangan karangan sendiri untuk {me}." },
    { "who": "other",
     "text": "Naik tangga! {other} menyebut sifat terbaik {me}." },
    { "who": "other",
@@ -2096,7 +2096,7 @@ const LOCAL = {
    { "who": "other",
     "text": "Naik tangga! {other} membukakan camilan untuk {me}." },
    { "who": "other",
-    "text": "Naik tangga! {other} memberi salam hormat seperti raja." },
+    "text": "Naik tangga! {other} menirukan gaya kemenangan {me} versi paling lebay." },
    { "who": "other",
     "text": "Naik tangga! {other} menyebut keahlian {me}." },
    { "who": "other",
@@ -2106,7 +2106,7 @@ const LOCAL = {
    { "who": "other",
     "text": "Naik tangga! {other} meniupkan terompet mulut untuk {me}." },
    { "who": "other",
-    "text": "Naik tangga! {other} menobatkan {me} sebagai juara giliran." }
+    "text": "Naik tangga! {other} joget heboh merayakan {me} selama 10 detik." }
   ],
   "oops": [
    "{me} tergelincir! {me} menirukan suara hewan pilihan {other}.",
@@ -2137,7 +2137,7 @@ const LOCAL = {
    "{me} tergelincir! {me} mengambilkan minum untuk semua.",
    "{me} tergelincir! {me} merapikan kartu atau meja.",
    "{me} tergelincir! {me} berbicara tanpa huruf R satu giliran.",
-   "{me} tergelincir! {me} memberi hormat pada {other}.",
+   "{me} tergelincir! {me} meniru gaya {other} sampai tertawa.",
    "{me} tergelincir! {me} menirukan suara tokek." ] }
 };
 function drawCard(cat, owner, from) {
@@ -2427,7 +2427,7 @@ function renderCard() {
   waitEl.hidden = canAnswer || canJudge;
   waitEl.textContent = netMsg ? 'Sambungan terputus, sedang menyambung ulang…' : c.stage === 'answer' ? `Menunggu ${names} menjawab${c.tries ? ' lagi' : ''}…` : `Menunggu ${names} ${joint ? 'mengonfirmasi' : 'menilai'}…`;
   $('#pc-hint').textContent = c.stage === 'answer'
-    ? canAnswer ? (joint ? 'Setiap pemain menjawab sendiri, lalu saling mengonfirmasi.' : 'Jawab lewat telepon atau video call. Boleh singkat, yang penting jujur.') : 'Dengarkan jawabannya baik-baik ya.'
+    ? canAnswer ? (joint ? 'Setiap pemain menjawab sendiri, lalu saling mengonfirmasi.' : role === 'local' ? 'Jawab atau peragakan langsung di depan semuanya. Makin heboh, makin seru!' : 'Jawab lewat telepon atau video call. Boleh singkat, yang penting jujur.') : 'Dengarkan jawabannya baik-baik ya.'
     : canJudge ? `Puaskah ${who || 'kamu'} dengan jawaban ${c.answer.map(nameOf).join(' & ')}? Kalau belum, minta dijawab lagi.` : 'Semua jawaban sudah masuk.';
 }
 function renderOver() {
