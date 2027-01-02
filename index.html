@@ -293,7 +293,7 @@ dialog .row{margin-top:16px}
 .actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .actions .btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 6px;font-size:14px;width:100%}
 .actions .btn svg{width:20px;height:20px;flex:none}
-.actions.local{grid-template-columns:1fr}
+.actions.local{grid-template-columns:1fr 1fr}
 .pick{position:fixed;z-index:35;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom,0px));width:min(480px,calc(100% - 20px));display:grid;gap:8px;padding:12px;border-radius:18px;border:1.5px solid var(--amber);background:#241a4a;box-shadow:0 -8px 30px #0009}
 .players.four .pl b{white-space:normal;line-height:1.2;overflow-wrap:anywhere}
 .pick p{font-weight:800}
@@ -422,6 +422,10 @@ dialog .row{margin-top:16px}
   <details class="local">
     <summary>Main bersama di satu perangkat</summary>
     <div class="inner">
+      <fieldset class="seg" aria-label="Main bersama siapa">
+        <label><input type="radio" name="lvibe" value="pasangan" checked>Pasangan<small>kartu romantis</small></label>
+        <label><input type="radio" name="lvibe" value="teman">Teman<small>kartu seru-seruan</small></label>
+      </fieldset>
       <fieldset class="seg" aria-label="Jumlah pemain di satu perangkat">
         <label><input type="radio" name="lsize" value="2" checked>2 pemain<small>saling lawan</small></label>
         <label><input type="radio" name="lsize" value="4">4 pemain<small>tim lawan tim</small></label>
@@ -1691,8 +1695,453 @@ function newGame(names, starter = 0, round = 1, win = 'one', avs = []) {
   return { v: 4, win, round, turn: starter, phase: 'roll', again: false, card: null, move: null, moveSeq: 0, pick: null, pickSeq: 0, winner: null, log: [], cardSeq: 0,
     players: names.map((name, i) => ({ name, av: av[i], pos: 0, skips: 2, on: true })) };
 }
+/* kartu tatap muka untuk satu perangkat: jumlahnya sama untuk pasangan dan teman */
+const LOCAL = {
+ "pasangan": {
+  "chat": [
+   "Apa hal pertama dari {other} yang bikin kamu tertarik?", "Ceritakan momen kita yang ingin kamu ulang persis.",
+   "Apa kebiasaan {other} yang diam-diam kamu suka?",
+   "Kapan kamu merasa paling disayang oleh {other}?",
+   "Tatap {other}, lalu ceritakan satu hal yang kamu syukuri hari ini.", "Satu tempat yang ingin kamu datangi berdua, kenapa?", "Apa yang sering ingin kamu bilang tapi malu?", "Kalau besok libur penuh, kamu mau ngapain berdua?",
+   "Apa kesan pertamamu dulu tentang {other}?", "Satu hal kecil yang bisa bikin harimu lebih baik?",
+   "Apa hal tentang {other} yang makin kamu hargai?", "Momen apa hari ini yang ingin kamu simpan?", "Tradisi kecil apa yang ingin kamu buat berdua?", "Momen kecil apa dari kita yang paling sering kamu ingat?", "Apa yang kamu pelajari tentang dirimu sejak mengenal pasanganmu?", "Kapan terakhir kali kamu merasa sangat tenang bersama pasanganmu?", "Satu hal yang ingin kamu lakukan bersama pasanganmu sebelum tahun depan?", "Lagu apa yang mengingatkanmu pada pasanganmu? Kenapa?", "Kebiasaan kecil pasanganmu yang diam-diam kamu suka?", "Ceritakan hari terbaikmu minggu ini, sekecil apa pun.", "Hal apa yang ingin kamu dengar lebih sering dari pasanganmu?", "Mimpi kecil apa yang belum pernah kamu ceritakan?", "Waktu pertama menyadari kamu suka pasanganmu, kamu sedang apa?", "Apa kesan pertamamu pada pasanganmu, dan apa yang berubah sampai sekarang?", "Hal sederhana apa yang paling membuatmu merasa disayang?", "Apa satu kenangan bersama pasanganmu yang ingin kamu simpan selamanya?", "Kalau kita punya satu hari penuh bersama besok, bagaimana kamu menyusunnya?", "Apa hal yang membuatmu bangga pada hubungan kita?", "Apa kebiasaan kita berdua yang paling kamu sukai?", "Apa yang kamu harap pasanganmu tahu tentang harimu, tapi jarang kamu ceritakan?", "Saat sedang lelah, kata-kata seperti apa yang paling menenangkanmu?", "Apa satu hal yang ingin kamu coba bersama pasanganmu tapi belum berani bilang?", "Kalau hubungan kita jadi judul film, apa judulnya?", "Apa yang kamu syukuri dari pasanganmu hari ini?", "Hal apa yang bikin kamu merasa dimengerti oleh pasanganmu?", "Seperti apa rumah impian yang kamu bayangkan bersama pasanganmu?", "Apa kebiasaan baru yang kamu mulai gara-gara pasanganmu?", "Siapa orang pertama yang kamu ceritakan tentang pasanganmu, dan apa katamu?", "Apa yang paling kamu tunggu dari pertemuan kita berikutnya?", "Apa satu ucapan pasanganmu yang masih kamu ingat sampai sekarang?", "Bagian mana dari hari pasanganmu yang paling ingin kamu ikut rasakan?", "Kalau bisa mengirim satu hal lewat pos untuknya sekarang, apa itu?", "Apa yang kamu harapkan dari kita lima tahun lagi?", "Hal apa yang membuatmu tenang saat ragu soal masa depan?", "Apa yang kamu pikirkan tepat sebelum tidur akhir-akhir ini?", "Kapan terakhir kali pasanganmu membuatmu tertawa sampai sakit perut?", "Apa satu hal yang kamu ingin pasanganmu lebih banyak ceritakan padamu?", "Apa mimpi pasanganmu yang ingin kamu bantu wujudkan?", "Kalau kamu menulis surat untuk dirimu setahun lalu, apa isinya tentang kita?", "Apa aroma, rasa, atau suara yang langsung mengingatkanmu pada pasanganmu?", "Apa hal kecil di hari ini yang ingin kamu bagi kepada pasanganmu?", "Apa yang paling kamu hargai dari cara pasanganmu mendengarkan?", "Bagaimana caramu menjaga semangat di hari-hari yang berat?", "Apa yang ingin kamu ucapkan terima kasih kepada pasanganmu, tapi belum sempat?", "Apa tradisi kecil yang ingin kamu bangun bersama pasanganmu?", "Apa yang membuatmu merasa aman bersama pasanganmu?", "Kalau kita bisa pindah ke kota mana pun, kamu pilih kota apa?", "Apa keinginan sederhana yang akan kamu minta pada pasanganmu hari ini?", "Apa rasa takut yang ingin kamu lepaskan bersama pasanganmu?", "Apa nasihat terbaik yang pernah kamu terima soal cinta?", "Apa yang membuat pasanganmu berbeda dari siapa pun yang pernah kamu kenal?", "Cerita apa dari masa kecilmu yang belum pernah kamu bagikan?", "Apa hal paling spontan yang pernah kita lakukan bersama?", "Kalau kita punya satu hari tanpa rencana, apa yang ingin kamu lakukan bersama pasanganmu?", "Apa kebiasaan kecil pasanganmu yang diam-diam kamu sukai?", "Kapan terakhir kali kamu merasa benar-benar didengar oleh pasanganmu?", "Apa yang ingin kamu pelajari bersama pasanganmu tahun ini?", "Ceritakan mimpi teraneh yang pernah kamu alami tentang kita.", "Apa yang kamu harap pasanganmu ketahui tentang dirimu tanpa perlu kamu jelaskan?", "Tempat apa yang ingin kamu datangi bersama pasanganmu suatu hari nanti?", "Apa tradisi kecil yang ingin kamu mulai bersama pasanganmu?", "Hal apa dari hari ini yang ingin kamu ceritakan pertama kali kepada pasanganmu?", "Apa yang paling membuatmu merasa aman saat bersama pasanganmu?", "Kalau hubungan kita jadi judul film, apa judulnya dan apa genrenya?", "Apa keputusan terbaik yang pernah kita ambil berdua?", "Apa satu hal yang ingin kamu maafkan dari dirimu sendiri?", "Bau, suara, atau rasa apa yang langsung mengingatkanmu pada pasanganmu?", "Apa impian kecil yang belum pernah kamu ceritakan kepada siapa pun?", "Kalau kita bisa menghentikan waktu lima menit, apa yang ingin kamu lakukan?", "Apa bagian terbaik dari hari Minggu versi kita?", "Apa satu kata yang menggambarkan hubungan kita saat ini, dan kenapa?"
+  ],
+  "naughty": [
+   "Bisikkan satu gombalan ke telinga {other}.",
+   "Tatap mata {other} 15 detik tanpa tertawa.",
+   "Sebut bagian dari senyum atau tatapan {other} yang bikin kamu luluh.",
+   "Genggam tangan {other} sampai giliranmu berikutnya.",
+   "Peragakan cara kamu dulu mencoba cari perhatian {other}.",
+   "Cium punggung tangan {other} dengan gaya bangsawan.",
+   "Beri {other} panggilan sayang baru dan pakai sampai permainan selesai.",
+   "Peluk {other} selama 10 detik.",
+   "Bilang apa yang paling bikin kamu salah tingkah dari {other}.",
+   "Rayu {other} memakai nama benda yang ada di dekatmu.",
+   "Kecup kening {other} dengan lembut.", "Bisikkan panggilan sayang favoritmu.",
+   "Sandarkan kepala di bahu {other} satu giliran.",
+   "Beri {other} tatapan paling menggoda versimu.",
+   "Usap pipi {other} sambil memujinya.", "Ucapkan aku sayang kamu dengan suara paling lembut.", "Kaitkan kelingking dan buat satu janji manis.",
+   "Puji aroma {other} dari dekat.",
+   "Peluk {other} dari belakang sebentar.", "Sebut satu hal dari pasanganmu yang paling bikin kamu salah tingkah.", "Bisikkan kalimat paling manis yang bikin pipi pasanganmu memerah.", "Gombal terbaikmu sekarang. Pasanganmu memberi nilai 1 sampai 10.", "Panggilan sayang dari pasanganmu yang paling bikin kamu senyum?", "Ceritakan lamunan manis tentang kalian yang bikin kamu senyum sendirian.", "Pelukan lama atau cium kening: pilih satu dan jelaskan alasannya.", "Ceritakan kapan pertama kali kamu deg-degan gara-gara pasanganmu.",
+   { "who": "other",
+    "text": "{me} memberi satu hukuman manis dan {other} yang menjalankannya. Misalnya memanggil {me} \"Yang Mulia\" selama 5 menit." }, "Sebut tiga hal yang bikin pasanganmu menarik, tanpa menyebut wajahnya.", "Rahasia kecil yang bikin kamu malu tapi ingin pasanganmu tahu.", "Bagian mana dari penampilan pasanganmu yang paling bikin kamu terpesona?", "Apa momen kita yang paling bikin jantungmu berdebar kencang?", "Pasanganmu memakai baju apa yang paling membuatmu terpana?", "Tebak: apa yang sedang pasanganmu bayangkan tentangmu sekarang?", "Ceritakan mimpi manis tentang pasanganmu yang masih kamu ingat.", "Kalau kamu boleh memilih satu sentuhan dari pasanganmu sekarang, yang mana?", "Beri pasanganmu julukan genit yang baru, lalu pakai tiga kali dalam kalimat.",
+   { "who": "other",
+    "text": "{other} menebak parfum atau aroma yang sedang dipakai {me} sekarang." }, "Sebutkan satu gerakan kecil pasanganmu yang selalu membuatmu meleleh.", "Apa kalimat rayuan terburuk yang pernah kamu dengar? Praktikkan ke pasanganmu.", "Ceritakan momen saat kamu cemburu manis dan tidak mengaku.", "Pilih satu: dipeluk dari belakang atau digandeng saat berjalan. Kenapa?",
+   { "who": "other",
+    "text": "{me} memberi satu perintah manis, dan {other} yang harus menurutinya malam ini." }, "Sebutkan tiga kata yang menggambarkan bagaimana pasanganmu bikin kamu merasa.", "Kalau pasanganmu ada di sebelahmu sekarang, apa yang akan kamu bisikkan?", "Apa kebiasaan pasanganmu yang bikin kamu ingin mencubit pipinya?", "Ceritakan kali pertama kamu merasa ingin menggenggam tangannya.", "Kasih nilai 1 sampai 10 untuk kemampuan pasanganmu menggoda, lalu jelaskan.", "Bayangkan hujan turun dan kalian berdua berteduh. Apa yang terjadi?", "Apa pujian yang bikin kamu tersipu paling lama?", "Pilih satu: tertawa bareng atau berdebar bareng. Kenapa?", "Apa momen paling romantis versimu yang belum pernah kita lakukan?", "Sebut satu hal dari suara pasanganmu yang paling kamu suka.", "Kalau kamu bisa memutar waktu ke malam paling manis kita, ke mana?",
+   { "who": "other",
+    "text": "{me} memberi satu tugas menggemaskan sebelum tidur nanti, dan {other} yang mengerjakannya." }, "Ceritakan satu momen saat kamu hampir salah tingkah di depan pasanganmu.", "Apa bagian dari hari bersama pasanganmu yang paling bikin kamu senyum-senyum?",
+   { "who": "other",
+    "text": "{other} menebak: apa panggilan rahasia yang dipakai {me} untuknya di dalam hati?" }, "Katakan satu hal yang membuatmu merasa beruntung memilikinya, dengan gaya paling dramatis.", "Sebut satu tempat di dunia yang menurutmu paling romantis untuk kita berdua.", "Apa hal kecil yang dilakukan pasanganmu dan bikin hatimu berdesir?",
+   { "who": "all",
+    "text": "{me} dan {other} memainkan adegan film romantis versi kalian selama 15 detik." }, "Apa kata pertama yang muncul di kepala kalau kamu melihat senyum pasanganmu?",
+   { "who": "other",
+    "text": "{other} menyebut satu hal yang ingin ia lakukan dengan {me} malam ini, yang manis dan sopan." }, "Bisikkan satu kalimat yang biasanya kamu simpan sampai kalian benar-benar dekat.", "Tirukan cara pasanganmu tersenyum saat sedang salah tingkah.", "Buat satu gombalan bertema dapur, lalu minta pasanganmu memberi nilai.", "Apa hal kecil yang dilakukan pasanganmu yang membuat jantungmu berdebar?", "Ceritakan kapan kamu pertama kali sadar kamu menyukainya, dan apa yang kamu pikirkan saat itu.",
+   { "who": "other",
+    "text": "Tebak isi pikiran! {other} menebak satu hal yang sedang dipikirkan {me}. Kalau salah, {me} memberi petunjuk manis." }, "Pilih satu: dipeluk dari belakang atau digandeng sambil berjalan? Jelaskan dengan senyum.", "Ucapkan nama pasanganmu dengan tiga nada berbeda: manja, tegas, dan berbisik.", "Sebut satu kebiasaan pasanganmu yang bikin kamu pura-pura kesal padahal suka.", "Apa yang kamu lakukan saat ingin terlihat menarik di depan pasanganmu?", "Ceritakan bagian dari hari kita yang paling sering kamu putar ulang di kepala.", "Beri pasanganmu satu tantangan kecil yang manis untuk dilakukan sebelum tidur."
+  ],
+  "dare": [
+   "Pijat bahu {other} selama 30 detik.",
+   "Ajak {other} dansa pelan tanpa musik.",
+   "Gambar wajah {other} di udara, biar dia menilai.",
+   "Suapi {other} camilan atau minuman yang ada.",
+   "Nyanyikan satu lagu karanganmu tentang {other}.",
+   "Tirukan gaya bicara {other} saat sedang manja.",
+   "Rapikan rambut {other} sesukamu.", "Buat salam rahasia berdua, lalu peragakan dua kali.",
+   "Gendong atau pura-pura gendong {other} seperti adegan film.",
+   "Tulis satu kata di punggung {other} dengan jari. Dia harus menebak.",
+   "Tirukan ekspresi {other} saat ngambek.",
+   "Suit dengan {other}, yang kalah memberi pelukan.",
+   "Tahan senyum sementara {other} menggodamu.",
+   "Gambar hati di telapak tangan {other}.", "Peragakan pertemuan pertama kalian.",
+   "Lipat tisu jadi hadiah untuk {other}.", "Berpose foto prewedding tanpa kamera.",
+   "Jadi pelayan restoran untuk {other}.",
+   "Tebak tangan mana yang dikepal {other}.",
+   "Buat pantun untuk {other}.",
+   "Tirukan tawa {other}.", "Lakukan tos rahasia baru.", "Bacakan menu khayalan makan malam berdua.", "Peragakan adegan melamar ala film.",
+   "Tutup mata, tebak sentuhan jari {other} membentuk angka berapa.",
+   "Pasangkan kancing, tali, atau jaket {other}.", "Ucapkan terima kasih dengan gerakan tanpa suara.", "Nyanyikan satu baris lagu favoritmu untuk pasanganmu. Tidak perlu merdu.",
+   { "who": "all",
+    "text": "{me} membuat gerakan lucu 5 detik, {other} wajib menirunya. Lalu tukar peran." },
+   { "who": "all",
+    "text": "{me} dan {other} masing-masing menulis satu kata tentang satu sama lain, lalu ucapkan bersamaan pada hitungan tiga." },
+   { "who": "all",
+    "text": "{me} mengajarkan satu kalimat bahasa daerah, {other} menirukannya. Lalu tukar peran." }, "Buat puisi dua baris tentang pasanganmu dan bacakan dengan gaya dramatis.", "Tirukan cara pasanganmu tertawa, lalu minta ia menilai kemiripannya.", "Tunjukkan minuman atau camilan yang sedang kamu pegang, dan beri nama yang romantis.", "Buat bentuk hati dengan tanganmu dan tahan selama 10 detik.", "Bacakan nama panggilan terkonyol untuk pasanganmu dengan wajah serius.", "Tulis nama pasanganmu di kertas dengan huruf besar yang dihias, lalu pamerkan.", "Tirukan gaya bicara penyiar berita sambil memuji pasanganmu.", "Buat origami atau lipatan kertas apa saja dalam 30 detik, hadiahkan untuk pasanganmu.", "Ceritakan dongeng pendek tentang kalian berdua dalam tiga kalimat.", "Bagikan lagu yang sedang kamu putar, putar 10 detik lewat speaker supaya terdengar.", "Pasangan memberimu satu kata, lalu kamu bikin kalimat romantis memakai kata itu.",
+   { "who": "all",
+    "text": "Tebak gaya! {me} memperagakan satu aktivitas dan {other} menebak. Lalu tukar peran." }, "Ucapkan tiga pujian beruntun tanpa jeda.", "Tirukan ekspresi marah paling lucu lalu ganti jadi senyum manis dalam 3 detik.", "Peragakan cara kamu bangun tidur dalam 5 detik.", "Ceritakan hari ini dengan gaya dongeng sebelum tidur.", "Ucapkan satu janji kecil untuk pasanganmu yang bisa ditepati minggu ini.", "Ucapkan nama pasanganmu dengan nada yang berbeda-beda: senang, sedih, kaget.",
+   { "who": "all",
+    "text": "{me} dan {other} bergantian membentuk binatang dengan jari tangan, lalu saling menebak." }, "Sebut lima hal yang kamu lihat di sekelilingmu yang berwarna sama dengan baju pasanganmu.", "Tulis pantun cinta dua bait dan bacakan.", "Putar satu lagu cinta dan nyanyikan reff-nya sepenuh hati.", "Peragakan adegan nembak dalam film dengan gaya paling dramatis.", "Sebut satu hal yang kamu syukuri hari ini, sambil melompat kecil.", "Ucapkan selamat malam dengan suara paling lembut yang kamu punya.", "Gambar dua orang bergandengan tangan di kertas, tunjukkan ke pasanganmu.", "Kerjakan tantangan tahan tawa: pasanganmu bikin wajah lucu, kamu tidak boleh tertawa 10 detik.", "Bikin pose superhero dan perkenalkan nama superhero-mu.", "Tulis nama pasanganmu di udara dengan jari, lalu ucapkan satu hal yang kamu suka darinya.",
+   { "who": "all",
+    "text": "{me} memilih satu tugas lucu 30 detik, lalu {me} dan {other} mengerjakannya bersama-sama." }, "Ucapkan tiga kali cepat: \"Kuda lumping minum susu panas\". Pasanganmu menilai.", "Tunjukkan gerakan tarian andalanmu selama 8 detik untuk pasanganmu.", "Buat pantun cinta dua baris untuk pasanganmu dalam 20 detik.", "Tulis nama pasanganmu di udara dengan hidungmu, lalu biarkan ia menebak huruf pertamanya.", "Ceritakan hari kita selama 20 detik seolah kamu presenter berita.", "Tirukan suara pasanganmu saat baru bangun tidur.",
+   { "who": "all",
+    "text": "{me} dan {other} menghitung sampai tiga lalu menunjuk benda berwarna sama di ruangan masing-masing. Coba sampai kompak, maksimal tiga kali." }, "Ucapkan selamat pagi dengan gaya penyiar radio yang terlalu bersemangat.",
+   { "who": "all",
+    "text": "{me} menyebut satu kata, {other} menyambung dengan kata lain, bergantian sampai 12 kata tanpa jeda lebih dari 3 detik." }, "Peragakan caramu menyatakan cinta versi film laga, 15 detik.", "Tahan senyum 10 detik sementara pasanganmu mencoba membuatmu tertawa.", "Nyanyikan nama pasanganmu dengan nada lagu ulang tahun.", "Jelaskan pekerjaanmu kepada pasanganmu seolah ia anak berusia lima tahun.", "Tirukan suara hewan yang paling mirip pasanganmu saat sedang ngambek, dengan sopan.",
+   { "who": "all",
+    "text": "{me} dan {other} saling menuliskan satu pujian di kertas, lalu dibacakan bersamaan pada hitungan tiga." }
+  ],
+  "pick": [ "Kencan di rumah atau keluar? Jelaskan.", "Dipeluk dari belakang atau digandeng?", "Masakan buatanku atau makan di luar?", "Pantai berdua atau gunung berdua?", "Surat tulisan tangan atau hadiah kejutan?", "Ngobrol sampai pagi atau tidur cepat sambil berpelukan?", "Foto banyak-banyak atau nikmati saja momennya?", "Nonton film atau main gim berdua?", "Dimasakkan sarapan atau dipijat sebelum tidur?", "Liburan terencana rapi atau dadakan?", "Dipuji di depan orang atau saat berdua?", "Kopi pagi berdua atau jalan sore?", "Masak bareng atau pesan makanan?", "Pelukan lama atau banyak kecupan?", "Hujan-hujanan atau selimutan?", "Panggilan sayang lucu atau romantis?", "Kencan sederhana sering atau mewah sesekali?", "Jalan kaki gandengan atau naik motor berboncengan?", "Bunga atau makanan favorit?", "Karaoke berdua atau piknik?", "Rumah di desa atau di kota bersamaku?", "Dimanja atau memanjakan?", "Lihat bintang atau lihat matahari terbit?", "Pilih satu: peluk sampai tidur tanpa bicara, atau ngobrol sampai pagi tanpa peluk?", "Pilih satu: liburan berdua ke pantai, atau keliling kota tua?", "Pilih satu: Minggu malas-malasan bareng, atau petualangan dadakan?", "Pilih satu: bisa membaca pikiran pasanganmu sehari, atau pasanganmu membaca pikiranmu sehari?", "Pilih satu: sarapan berdua di rumah, atau makan malam romantis di restoran?", "Pilih satu: hujan-hujanan berdua, atau meringkuk dengan selimut bareng?", "Pilih satu: dipanggil dengan nama sayang di depan orang, atau hanya saat berdua?", "Pilih satu: menginap di vila di gunung, atau di bungalo tepi pantai?", "Pilih satu: kado mahal dari pasanganmu, atau kado buatan tangannya?", "Pilih satu: bangun pagi bareng, atau begadang bareng?", "Pilih satu: pasanganmu jago masak, atau jago membuatmu tertawa?", "Pilih satu: pasanganmu spontan penuh kejutan, atau terencana rapi?", "Pilih satu: kencan di bioskop, atau maraton film di rumah?", "Pilih satu: jalan kaki berdua tanpa tujuan, atau naik motor keliling kota?", "Pilih satu: pasanganmu berbicara blak-blakan, atau menyimpan rasa dengan manis?", "Pilih satu: hidup di desa tenang bersama, atau di kota ramai bersama?", "Pilih satu: peluk saat sedih, atau dibuat tertawa saat sedih?", "Pilih satu: kopi pagi berdua, atau teh sore berdua?", "Pilih satu: belajar bahasa baru bersama, atau belajar masak resep baru bersama?", "Pilih satu: dipeluk dari belakang, atau digandeng tangan?", "Pilih satu: ulang tahun dirayakan meriah, atau tenang berdua saja?", "Pilih satu: dibuatkan playlist khusus, atau dibuatkan puisi khusus?", "Pilih satu: nonton matahari terbit berdua, atau matahari terbenam berdua?", "Pilih satu: punya kebiasaan salam pagi tiap hari, atau salam tidur tiap hari?", "Pilih satu: pergi camping berdua, atau staycation di hotel nyaman?", "Pilih satu: pasanganmu pelupa tapi lucu, atau teliti tapi serius?", "Pilih satu: dibangunkan dengan sarapan di tempat tidur, atau dengan pelukan?", "Pilih satu: bercerita tentang masa lalu, atau berkhayal tentang masa depan?", "Pilih satu: saling mengirim makanan favorit, atau saling mengirim buku favorit?", "Pilih satu: dipuji di depan banyak orang, atau dipuji empat mata?", "Pilih satu: sarapan berdua di teras, atau makan malam berdua dengan lilin?", "Pilih satu: pasangan yang selalu tepat waktu tapi kaku, atau selalu telat tapi hangat?", "Pilih satu: dipeluk dari belakang saat memasak, atau digandeng saat berjalan di bawah hujan?", "Pilih satu: hadiah kecil tiap minggu, atau satu hadiah besar tiap tahun?", "Pilih satu: berdebat sampai selesai hari itu juga, atau menenangkan diri dulu lalu bicara besok?", "Pilih satu: tinggal di kota ramai berdua, atau di desa sepi berdua?", "Pilih satu: pasangan yang hafal semua tanggal penting, atau yang selalu punya kejutan spontan?", "Pilih satu: berbagi satu headphone berdua, atau berbagi satu porsi makanan berdua?", "Pilih satu: nonton konser berdua di barisan belakang, atau nonton di rumah dengan lampu redup?", "Pilih satu: pasangan yang jago masak tapi berantakan, atau rapi tapi hanya bisa mi instan?", "Pilih satu: kencan di perpustakaan, atau kencan di pasar malam?", "Pilih satu: dibangunkan dengan sarapan, atau dibangunkan dengan pelukan?", "Pilih satu: pasangan yang selalu jujur walau pahit, atau yang selalu menenangkan walau tidak tepat?", "Pilih satu: tahun baru berdua di rumah, atau di tengah keramaian?"
+  ],
+  "guess": [
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang lebih dulu jatuh cinta?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang lebih gampang cemburu?" },
+   { "who": "all", "text": "Sebut serempak: makanan favorit kalian berdua." },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang lebih sering minta maaf duluan?" },
+   { "who": "all", "text": "Sebut serempak: tempat pertama kalian jalan." },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang lebih manja?" },
+   { "who": "all", "text": "Acungkan jari 1 sampai 5 serempak: seberapa kangen hari ini?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang lebih lama kalau bersiap-siap?" },
+   { "who": "all", "text": "Sebut serempak: film yang cocok untuk malam ini." },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang lebih keras kepala?" },
+   { "who": "all", "text": "Tebak bersama: makanan yang paling dicari pasanganmu saat sedang sedih. Tulis dulu, ungkap serempak pada hitungan tiga." },
+   { "who": "all", "text": "Tebak bersama: film yang bisa ditonton pasanganmu berkali-kali." },
+   { "who": "all", "text": "Tebak bersama: warna favorit pasanganmu dan alasannya." },
+   { "who": "all", "text": "Tebak bersama: kebiasaan buruk pasanganmu yang paling sulit diubah." },
+   { "who": "all", "text": "Tebak bersama: kota impian untuk tinggal bersama." },
+   { "who": "all", "text": "Tebak bersama: sifat pasanganmu yang sering salah dipahami orang." },
+   { "who": "all", "text": "Tebak bersama: lagu yang paling sering diputar pasanganmu bulan ini." },
+   { "who": "all", "text": "Tebak bersama: hal kecil yang langsung memperbaiki hari pasanganmu." },
+   { "who": "all", "text": "Tebak bersama: apa yang pertama kali pasanganmu lihat setiap bangun tidur." },
+   { "who": "all", "text": "Tebak bersama: minuman favorit pasanganmu saat cuaca dingin." },
+   { "who": "all", "text": "Tebak bersama: hewan yang paling mirip dengan pasanganmu dan kenapa." },
+   { "who": "all", "text": "Tebak bersama: hal yang paling ditakuti pasanganmu waktu kecil." },
+   { "who": "all", "text": "Tebak bersama: makanan yang tidak pernah mau dimakan pasanganmu." },
+   { "who": "all", "text": "Tebak bersama: aplikasi yang paling sering dibuka pasanganmu." },
+   { "who": "all", "text": "Tebak bersama: jam berapa pasanganmu paling bersemangat." },
+   { "who": "all", "text": "Tebak bersama: hobi rahasia pasanganmu yang jarang ia ceritakan." },
+   { "who": "all", "text": "Tebak bersama: pelajaran sekolah yang paling disukai pasanganmu." },
+   { "who": "all", "text": "Tebak bersama: kata yang paling sering diucapkan pasanganmu." },
+   { "who": "all", "text": "Tebak bersama: nama panggilan masa kecil pasanganmu." },
+   { "who": "all", "text": "Tebak bersama: hal pertama yang akan dibeli pasanganmu kalau tiba-tiba kaya." },
+   { "who": "all", "text": "Tebak bersama: jenis musik yang pasanganmu putar saat sedih." },
+   { "who": "all", "text": "Tebak bersama: apa yang pasanganmu lakukan di hari liburnya yang sempurna." },
+   { "who": "all", "text": "Tebak bersama: apa yang paling membuat pasanganmu kesal di jalan." },
+   { "who": "all", "text": "Tebak bersama: apa yang sering membuat pasanganmu tertawa sendiri." },
+   { "who": "all", "text": "Tebak bersama: ukuran sepatu atau baju pasanganmu. Tulis dulu, ungkap bersamaan." },
+   { "who": "all", "text": "Tebak bersama: tanggal atau bulan yang paling berkesan bagi pasanganmu." },
+   { "who": "all", "text": "Tebak bersama: profesi lain yang akan dipilih pasanganmu kalau bisa ganti." },
+   { "who": "all", "text": "Tebak bersama: apa yang pasanganmu lakukan saat menunggu." },
+   { "who": "all", "text": "Tebak bersama: apa yang paling pasanganmu syukuri tahun ini." },
+   { "who": "all", "text": "Tebak bersama: sifat terbaikmu menurut pasanganmu." },
+   { "who": "all", "text": "Tebak bersama: kebiasaan pagi pasanganmu yang tidak pernah berubah." },
+   { "who": "all", "text": "Tebak bersama: apa yang pasanganmu bawa kalau terdampar di pulau." },
+   { "who": "all", "text": "Tebak bersama: apa yang pasanganmu lakukan kalau merasa gugup." },
+   { "who": "all", "text": "Tebak bersama: apa yang bikin pasanganmu langsung ngambek tapi manis." },
+   { "who": "all", "text": "Tebak bersama: apa judul lagu yang pasanganmu anggap lagu kalian." },
+   { "who": "all", "text": "Tebak bersama: cita-cita masa kecil pasanganmu." },
+   { "who": "all", "text": "Tebak bersama: apa yang pasanganmu pikirkan saat melihat bintang." },
+   { "who": "all", "text": "Tebak bersama: apa yang membuat pasanganmu merasa paling dicintai." },
+   { "who": "all", "text": "Tebak bersama: apa kebiasaan lucu pasanganmu saat tidur." },
+   { "who": "all", "text": "Tebak bersama: apa yang pasanganmu lakukan pertama kali sesampainya di rumah." },
+   { "who": "all", "text": "Tebak bersama: apa yang pasanganmu suka dari dirinya sendiri." },
+   { "who": "all", "text": "Tebak bersama: hal pertama yang dilihat pasanganmu saat bangun tidur." },
+   { "who": "all", "text": "Tebak bersama: hewan peliharaan impian pasanganmu." },
+   { "who": "all", "text": "Tebak bersama: momen terbaik minggu lalu menurut pasanganmu." },
+   { "who": "all", "text": "Tebak bersama: makanan yang tidak akan pernah dimakan pasanganmu." },
+   { "who": "all", "text": "Tebak bersama: suara yang paling menenangkan bagi pasanganmu." },
+   { "who": "all", "text": "Tebak bersama: hal yang dilakukan pasanganmu saat libur tanpa rencana." },
+   { "who": "all", "text": "Tebak bersama: olahraga atau hobi yang diam-diam ingin dicoba pasanganmu." },
+   { "who": "all", "text": "Tebak bersama: kata yang sering diucapkan pasanganmu tanpa sadar." },
+   { "who": "all", "text": "Tebak bersama: pekerjaan impian pasanganmu waktu kecil." }
+  ],
+  "praise": [
+   { "who": "other",
+    "text": "Naik tangga! {other} memuji {me} sambil memegang tangannya." },
+   { "who": "other",
+    "text": "Naik tangga! {other} memberi {me} pelukan hadiah." },
+   { "who": "other",
+    "text": "Naik tangga! {other} menyebut satu hal yang ia banggakan dari {me}." },
+   { "who": "other",
+    "text": "Naik tangga! {other} mengusap kepala {me} dan bilang terima kasih." },
+   { "who": "other",
+    "text": "Naik tangga! {other} memberi {me} tos rahasia dan satu pujian." },
+   { "who": "other",
+    "text": "Naik tangga! {other} menyebut momen saat {me} paling menggemaskan." },
+   { "who": "other",
+    "text": "Naik tangga! {other} menjanjikan satu traktiran kecil untuk {me}." },
+   { "who": "other",
+    "text": "Naik tangga! {other} memijat tangan {me} sebentar." },
+   { "who": "other",
+    "text": "Naik tangga! {other} menatap {me} dan menyebut tiga hal yang ia suka." },
+   { "who": "other",
+    "text": "Naik tangga! {other} membuatkan atau mengambilkan minum untuk {me}." },
+   { "who": "other",
+    "text": "Naik tangga! {other} memberi {me} satu pujian yang belum pernah diucapkan sebelumnya." },
+   { "who": "other",
+    "text": "Naik tangga! {me} boleh meminta satu hal kecil dari {other} malam ini." },
+   { "who": "other",
+    "text": "Naik tangga! {other} menyebut tiga hal yang membuatnya bangga pada {me}." },
+   { "who": "all",
+    "text": "Naik tangga! {me} dan {other} bergantian melempar satu kata manis, tiga putaran." },
+   { "who": "other",
+    "text": "Naik tangga! {other} mengucapkan terima kasih untuk satu hal kecil yang dilakukan {me}." },
+   { "who": "all",
+    "text": "Naik tangga! {me} bebas memilih lagu untuk didengarkan bersama {other} setelah ini." },
+   { "who": "other",
+    "text": "Naik tangga! {other} bercerita hal pertama yang ia sukai dari {me}." },
+   { "who": "other",
+    "text": "Naik tangga! {other} mengucapkan doa baik untuk {me} dengan gaya paling tulus." },
+   { "who": "other",
+    "text": "Naik tangga! {me} memilih satu tantangan lucu untuk {other}." },
+   { "who": "other",
+    "text": "Naik tangga! {other} menyebut satu momen saat {me} membuatnya merasa aman." },
+   { "who": "all",
+    "text": "Naik tangga! {me} dan {other} masing-masing menyebut satu hal yang ingin dilakukan bersama bulan ini." },
+   "Naik tangga! {me} boleh memberi {other} julukan manis untuk dipakai sepanjang permainan.",
+   { "who": "other",
+    "text": "Naik tangga! {other} menyebut satu kekuatan {me} yang jarang disadari." },
+   { "who": "other",
+    "text": "Naik tangga! {other} memuji satu kebiasaan {me} yang paling ia sukai." },
+   { "who": "other",
+    "text": "Naik tangga! {me} meminta {other} menceritakan kenangan favoritnya tentang mereka." },
+   { "who": "other",
+    "text": "Naik tangga! {other} memberi {me} satu nilai penuh untuk sesuatu yang spesifik, dan alasannya." },
+   { "who": "other",
+    "text": "Naik tangga! {other} menceritakan kapan {me} terlihat paling keren di matanya." },
+   { "who": "other",
+    "text": "Naik tangga! {other} memberi {me} satu julukan manis yang boleh dipakai malam ini." },
+   { "who": "other",
+    "text": "Naik tangga! {other} menyebut satu hal yang ia pelajari dari {me}." },
+   { "who": "all",
+    "text": "Naik tangga! {me} dan {other} bergantian menyebut satu kenangan favorit, tiga putaran." }
+  ],
+  "oops": [
+   "{me} tergelincir! {me} memasang wajah paling memelas sampai {other} luluh.",
+   "{me} tergelincir! {me} mengambilkan minum untuk {other}.",
+   "{me} tergelincir! {me} menirukan hewan pilihan {other}.",
+   "{me} tergelincir! {me} mengaku satu kebiasaan jahilnya.",
+   "{me} tergelincir! {me} memuji {other} dengan gaya pembawa berita.",
+   "{me} tergelincir! {me} berjoget 10 detik di depan {other}.",
+   "{me} tergelincir! {me} membiarkan {other} mencubit pipinya.",
+   "{me} tergelincir! {me} memijat kaki atau tangan {other} 20 detik.",
+   "{me} tergelincir! {me} bicara dengan nada manja sampai giliran berikutnya.",
+   "{me} tergelincir! {me} meminta maaf dengan gaya sinetron.",
+   "{me} tergelincir! {me} menirukan suara hewan pilihan {other}.",
+   "{me} tergelincir! {me} menceritakan kejadian paling memalukan yang dialaminya minggu ini.",
+   "{me} tergelincir! {other} memberi {me} nama panggilan konyol, dan {me} wajib menyahut selama tiga giliran.",
+   "{me} tergelincir! {me} mengaku satu kebiasaan buruk yang ingin diperbaiki demi {other}.",
+   "{me} tergelincir! {me} bergaya sok misterius 10 detik, {other} wajib menebak {me} sedang jadi apa.",
+   "{me} tergelincir! {me} menyanyikan lagu anak-anak dengan nada opera.",
+   "{me} tergelincir! {me} mengaku satu hal sepele yang pernah dibohongkan kepada {other}.",
+   "{me} tergelincir! {me} meniru gaya {other} saat sedang kesal, dengan penuh kasih.",
+   "{me} tergelincir! {me} bicara dengan suara bayi selama dua kalimat.",
+   "{me} tergelincir! {me} menceritakan hal paling konyol yang pernah dilakukannya di sekolah.",
+   "{me} tergelincir! {me} memuji {other} dengan gaya iklan produk, 15 detik.",
+   "{me} tergelincir! {me} mengerjakan 5 push-up atau squat dan melaporkannya ke {other}.",
+   "{me} tergelincir! {me} mengucapkan \"aku sayang kamu\" dengan aksen daerah pilihan {other}.",
+   "{me} tergelincir! {me} menjadi pelayan restoran selama 20 detik: menawari {other} menu imajiner.",
+   "{me} tergelincir! {me} menyebut tiga hal buruk dari dirinya, lalu tiga hal baik, ditutup tawa.",
+   "{me} tergelincir! {me} menirukan ekspresi {other} saat bangun tidur.",
+   "{me} tergelincir! {me} mengaku apa yang sebenarnya dipikirkan saat {other} bicara panjang lebar.",
+   "{me} tergelincir! {me} memuji {other} dengan gaya iklan produk.",
+   "{me} tergelincir! {me} menirukan suara alarm sampai {other} bilang cukup.",
+   "{me} tergelincir! {me} bicara dengan aksen daerah pilihan {other} selama satu putaran." ] },
+ "teman": {
+  "chat": [
+   "Apa kesan pertamamu tentang {other}?", "Ceritakan kejadian paling kocak yang pernah kalian alami.", "Siapa di sini yang paling bisa diajak curhat, kenapa?", "Apa cita-cita masa kecilmu yang paling aneh?", "Makanan apa yang selalu mengingatkanmu pada tongkrongan ini?", "Ceritakan pengalaman paling memalukan di sekolah atau kantor.", "Kalau geng ini liburan, kamu bagian apa?",
+   "Satu hal dari {other} yang patut ditiru?", "Apa keputusan nekat yang tidak kamu sesali?", "Kebiasaan temanmu yang paling khas menurutmu?", "Siapa teman masa kecilmu yang paling berkesan?", "Apa hobi yang pernah kamu coba lalu menyerah?", "Pelajaran hidup apa yang kamu dapat dengan cara sulit?", "Apa makanan yang kamu tolak mati-matian?", "Kalau menang undian, apa belanja pertamamu?", "Siapa guru yang paling kamu ingat?", "Apa ketakutan konyolmu?", "Film apa yang bisa kamu tonton berulang?", "Pekerjaan impianmu kalau gaji tidak penting?", "Apa barang paling aneh yang kamu simpan?", "Kapan terakhir kamu tertawa sampai sakit perut?", "Apa kebohongan kecilmu waktu kecil?", "Keahlian apa yang ingin langsung kamu kuasai?", "Apa tren yang dulu kamu ikuti dan kini kamu sesali?", "Siapa idolamu waktu sekolah?", "Apa hal yang orang sering salah sangka tentangmu?", "Liburan terburukmu seperti apa?", "Apa yang paling kamu banggakan tahun lalu?", "Aturan rumah apa yang dulu kamu benci?", "Kalau hidupmu jadi film, apa judulnya?", "Apa lagu kebangsaan tongkrongan ini?", "Apa julukanmu dulu dan asal-usulnya?", "Nasihat terbaik yang pernah kamu terima?", "Apa kebiasaan begadangmu?", "Makanan kampung halaman favoritmu?", "Apa hal pertama yang kamu lakukan saat bangun?", "Siapa di keluargamu yang paling lucu?", "Apa pengalaman nyasar paling parah?", "Apa barang yang paling sering kamu hilangkan?", "Kalau bisa jadi hewan sehari, jadi apa?", "Apa hadiah terbaik yang pernah kamu dapat?", "Apa pekerjaan rumah yang paling kamu hindari?", "Kamu tim pagi atau tim malam, kenapa?", "Apa pengalaman pertama kerjamu?", "Apa jajanan masa kecil yang kamu rindukan?", "Kalau bisa mengulang satu tahun, tahun mana?", "Apa hal sederhana yang bikin kamu kesal?", "Siapa tokoh kartun yang mirip kamu?", "Apa rencana yang terus kamu tunda?", "Apa momen paling membanggakan dari geng ini?", "Apa mimpi tidur paling aneh?", "Kalau punya warung, jual apa?", "Apa bakat tersembunyimu?", "Pernah salah panggil orang? Ceritakan.", "Apa yang kamu beli karena ikut-ikutan?", "Mata pelajaran yang paling menyiksa?", "Apa cara ampuhmu mengusir bosan?", "Kalau jadi pejabat sehari, aturan apa yang kamu buat?", "Apa suara yang paling mengganggumu?", "Kapan kamu merasa sangat beruntung?", "Apa hal yang ingin kamu coba sekali seumur hidup?", "Apa alasanmu paling sering untuk batal pergi?", "Apa kesalahan masak terparahmu?", "Siapa di sini yang paling mengejutkanmu setelah kenal?", "Apa kata yang paling sering kamu ucapkan?", "Kota mana yang ingin kamu tinggali?", "Apa olahraga yang kamu kira gampang ternyata tidak?", "Apa koleksimu waktu kecil?", "Pernah ketiduran di tempat aneh? Di mana?", "Apa penemuan yang menurutmu paling berjasa?", "Kalau cuma boleh satu masakan seumur hidup?", "Apa pesanmu untuk dirimu sepuluh tahun lalu?", "Apa kejadian apes yang sekarang jadi lucu?", "Apa janji geng yang belum ditepati?", "Apa ritual sebelum tidurmu?", "Apa pujian yang masih kamu ingat?", "Siapa teman paling hemat versimu, buktinya apa?", "Apa acara TV masa kecilmu?", "Apa cuaca favoritmu dan kegiatannya?", "Apa tantangan yang berhasil kamu lewati?", "Apa harapanmu untuk geng ini?"
+  ],
+  "naughty": [
+   "Tirukan cara {other} tertawa.",
+   "Gombali {other} selebay mungkin.",
+   "Beri {other} julukan baru yang lucu tapi ramah.", "Perlihatkan wajah terjelekmu selama 5 detik.", "Bacakan kalimat biasa dengan gaya mendesak seperti iklan diskon.",
+   "Tirukan {other} saat sedang panik.", "Ceritakan alasan telat paling ngarang yang pernah kamu pakai.",
+   "Puji sepatu {other} seolah itu karya seni.", "Bicara seperti robot sampai giliran berikutnya.", "Lakukan pose foto profil paling sok keren.", "Bicara seperti penyiar berita selama satu giliran.", "Bicara seperti pedagang pasar selama satu giliran.", "Bicara seperti pramugari selama satu giliran.", "Bicara seperti guru galak selama satu giliran.", "Bicara seperti MC hajatan selama satu giliran.", "Bicara seperti bayi selama satu giliran.", "Bicara seperti kakek selama satu giliran.", "Bicara seperti robot rusak selama satu giliran.", "Bicara seperti pemandu wisata selama satu giliran.", "Bicara seperti pahlawan super selama satu giliran.", "Bicara seperti penjahat sinetron selama satu giliran.", "Bicara seperti dukun palsu selama satu giliran.", "Bicara seperti komentator bola selama satu giliran.", "Bicara seperti penyanyi dangdut selama satu giliran.", "Bicara seperti kasir selama satu giliran.", "Bicara seperti sopir angkot selama satu giliran.", "Bicara seperti raja selama satu giliran.", "Bicara seperti pelatih senam selama satu giliran.", "Bicara seperti influencer selama satu giliran.", "Bicara seperti detektif selama satu giliran.", "Tirukan kucing kaget.", "Tirukan ayam bertelur.", "Tirukan orang kena prank.", "Tirukan model iklan sampo.", "Tirukan pengantin gugup.", "Tirukan orang kepedasan.", "Tirukan satpam ngantuk.", "Tirukan bos marah.", "Tirukan anak minta jajan.", "Tirukan orang menang undian.", "Tirukan zombi.", "Tirukan penari balet.", "Tirukan orang digigit nyamuk.", "Tirukan pesulap gagal.", "Tirukan orang kebelet.",
+   "Puji sandalnya {other} selebay mungkin.",
+   "Puji rambutnya {other} selebay mungkin.",
+   "Puji cara duduknya {other} selebay mungkin.",
+   "Puji cara minumnya {other} selebay mungkin.",
+   "Puji alisnya {other} selebay mungkin.",
+   "Puji bajunya {other} selebay mungkin.",
+   "Puji suara batuknya {other} selebay mungkin.",
+   "Puji cara jalannya {other} selebay mungkin.",
+   "Puji jempolnya {other} selebay mungkin.",
+   "Puji senyumnya {other} selebay mungkin.",
+   "Gombali {other} memakai kata nasi goreng.",
+   "Gombali {other} memakai kata cicilan.",
+   "Gombali {other} memakai kata hujan.",
+   "Gombali {other} memakai kata kipas angin.",
+   "Gombali {other} memakai kata sambal.",
+   "Gombali {other} memakai kata galon.",
+   "Gombali {other} memakai kata kaus kaki.",
+   "Gombali {other} memakai kata WiFi.",
+   "Gombali {other} memakai kata tukang parkir.",
+   "Gombali {other} memakai kata gorengan.", "Nyanyikan namamu seperti opera.", "Buat iklan untuk dirimu sendiri.", "Pidato 15 detik tentang kerupuk.", "Baca daftar belanja seperti puisi sedih.", "Wawancarai sendok dengan serius.", "Tertawa dengan tiga gaya berbeda.", "Marahi bantal atau kursi.", "Lamar sebuah botol minum.", "Ceritakan harimu seperti dongeng.",
+   "Perkenalkan {other} seperti petinju."
+  ],
+  "dare": [ "Berdiri satu kaki sambil menyebut 5 nama buah.",
+   "Peragakan profesi pilihan {other} tanpa suara.", "Sebut 7 merek dalam 15 detik.",
+   "Joget 10 detik dengan lagu pilihan {other}.", "Ucapkan kalimat sulit tiga kali cepat.",
+   "Jadi komentator bola untuk apa pun yang dilakukan {other}.", "Tahan tawa 20 detik sementara yang lain melucu.",
+   "Gambar {other} dalam 30 detik.", "Jual benda terdekat seperti penjual andal.",
+   "Suit melawan {other}. Yang kalah menirukan ayam.", "Sebut 5 hewan dalam 10 detik.", "Sebut 5 buah dalam 10 detik.", "Sebut 5 kota dalam 10 detik.", "Sebut 5 negara dalam 10 detik.", "Sebut 5 makanan dalam 10 detik.", "Sebut 5 merek motor dalam 10 detik.", "Sebut 5 warna dalam 10 detik.", "Sebut 5 profesi dalam 10 detik.", "Sebut 5 alat dapur dalam 10 detik.", "Sebut 5 pahlawan dalam 10 detik.", "Sebut 5 penyanyi dalam 10 detik.", "Sebut 5 judul film dalam 10 detik.", "Sebut 5 olahraga dalam 10 detik.", "Sebut 5 kendaraan dalam 10 detik.", "Sebut 5 tanaman dalam 10 detik.", "Sebut 5 benda sekolah dalam 10 detik.", "Sebut 5 jajanan dalam 10 detik.", "Sebut 5 sungai atau gunung dalam 10 detik.", "Sebut 5 ikan dalam 10 detik.", "Sebut 5 burung dalam 10 detik.", "Peragakan memasak tanpa suara sampai tertebak.", "Peragakan memancing tanpa suara sampai tertebak.", "Peragakan menjahit tanpa suara sampai tertebak.", "Peragakan berenang tanpa suara sampai tertebak.", "Peragakan mencuci motor tanpa suara sampai tertebak.", "Peragakan main gitar tanpa suara sampai tertebak.", "Peragakan memanah tanpa suara sampai tertebak.", "Peragakan menambal ban tanpa suara sampai tertebak.", "Peragakan bertinju tanpa suara sampai tertebak.", "Peragakan bersurfing tanpa suara sampai tertebak.", "Peragakan mengecat tanpa suara sampai tertebak.", "Peragakan memerah sapi tanpa suara sampai tertebak.", "Peragakan mendaki tanpa suara sampai tertebak.", "Peragakan menyetir truk tanpa suara sampai tertebak.", "Peragakan potong rambut tanpa suara sampai tertebak.", "Peragakan main catur tanpa suara sampai tertebak.", "Peragakan angkat besi tanpa suara sampai tertebak.", "Peragakan dokter gigi tanpa suara sampai tertebak.", "Peragakan sulap tanpa suara sampai tertebak.", "Peragakan paskibra tanpa suara sampai tertebak.", "Plank 15 detik.", "Seimbangkan sendok di hidung.", "Hitung mundur dari 30 loncat tiga-tiga.",
+   "Eja nama {other} terbalik.", "Lakukan 10 lompatan bintang.", "Berputar tiga kali lalu jalan lurus.", "Tepuk kepala sambil mengusap perut.", "Tahan tidak berkedip 20 detik.",
+   "Lawan {other} adu panco jempol.",
+   "Lawan {other} adu tatap.", "Susun benda jadi menara dalam 30 detik.", "Tirukan tiga suara kendaraan.",
+   "Buat rima dari nama {other}.", "Bisikkan kalimat, biarkan berantai ke semua.", "Jalan mundur mengelilingi meja.", "Sentuh jari kaki tanpa menekuk lutut.", "Siulkan lagu sampai tertebak.", "Humming lagu sampai tertebak.", "Sebut alfabet sambil tepuk selang-seling.", "Bikin yel geng baru.", "Gambar hewan dengan mata tertutup.", "Tebak benda hanya dengan meraba.",
+   "Jadi cermin gerakan {other} 20 detik.", "Lipat kertas jadi sesuatu.",
+   "Suit tiga ronde lawan {other}.", "Sebut tabel perkalian 7."
+  ],
+  "pick": [ "Nongkrong di kafe atau begadang di rumah teman?", "Jadi kaya tapi sibuk atau pas-pasan tapi santai?", "Bisa baca pikiran atau bisa menghilang?", "Tanpa ponsel seminggu atau tanpa camilan sebulan?", "Karaoke atau main papan?", "Road trip ramai-ramai atau staycation?", "Selalu telat atau selalu kepagian?", "Pedas level tinggi atau asam sekali?", "Jadi terkenal atau jadi misterius?", "Traktir semua sekali atau cuci piring seminggu?", "Gunung atau laut?", "Manis atau gurih?", "Kopi atau teh?", "Bakso atau mi ayam?", "Motor atau mobil?", "Hujan atau panas?", "Konser atau bioskop?", "Kucing atau anjing?", "Masa lalu atau masa depan?", "Uang atau waktu luang?", "Kota ramai atau desa sepi?", "Buku atau film?", "Bisa terbang atau menyelam tanpa napas?", "Selalu kenyang atau selalu segar?", "Jago masak atau jago nyanyi?", "Pintar sekali atau beruntung sekali?", "Tidur di tenda atau di mobil?", "Mandi pagi atau malam?", "Durian atau mangga?", "Sambal terasi atau sambal bawang?", "Nasi padang atau sate?", "Futsal atau badminton?", "Jadi sutradara atau aktor?", "Tanpa musik atau tanpa film?", "Pesawat atau kapal?", "Pesta besar atau kumpul kecil?", "Rumah besar jauh atau kecil strategis?", "Kerja dari rumah atau kantor?", "Sepatu atau sandal?", "Es krim atau gorengan?", "Bisa bicara dengan hewan atau semua bahasa?", "Kalah terhormat atau menang beruntung?", "Jujur pedas atau diam sopan?", "Rencana rinci atau spontan?", "Humor receh atau humor cerdas?", "Jadi kapten atau pendukung?", "Camping atau hotel?", "Subuh atau senja?", "Kerupuk atau emping?", "Memasak atau mencuci?", "Lupa nama atau lupa wajah?", "Selalu panas atau selalu dingin?", "Satu sahabat dekat atau banyak kenalan?", "Lari maraton atau berenang jauh?", "Warisan resep atau warisan cerita?", "Hadiah mahal atau buatan sendiri?", "Antre lama enak atau cepat biasa?", "Main tim atau solo?", "Komedi atau misteri?", "Pantai pagi atau pasar malam?", "Jadi tinggi sekali atau mungil sekali?", "Teleportasi atau menghentikan waktu?", "Sarapan berat atau ringan?", "Bercerita atau mendengarkan?", "Naik gunung atau susur gua?", "Duduk depan atau belakang?", "Pedas atau tidak sama sekali?"
+  ],
+  "guess": [
+   { "who": "all", "text": "Tunjuk bersamaan: siapa paling sering telat?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa paling lama membalas chat?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa paling mungkin jadi bos?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa paling gampang ketawa?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa paling jago makan?" },
+   { "who": "all", "text": "Sebut serempak: tempat nongkrong terbaik." },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa paling drama?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang bertahan di hutan?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa paling boros?" },
+   { "who": "all", "text": "Sebut serempak: lagu wajib karaoke." },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling pelupa?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling rajin?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling ngantukan?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling pandai masak?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling jago nego?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling suka jajan?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling cerewet?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling pendiam?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling berani?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling penakut?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling rapi?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling berantakan?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling hemat?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling dermawan?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling kompetitif?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling baperan?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling kreatif?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling sabar?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling usil?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling percaya diri?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling sering kehilangan barang?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling sering nyasar?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling mudah terharu?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling suka begadang?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling bangun paling siang?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling jago menyimpan rahasia?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling tidak bisa bohong?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang cocok jadi guru?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang cocok jadi komedian?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang cocok jadi lurah?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang akan viral?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang akan keliling dunia?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling kuat puasa camilan?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling jago menghibur?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling stylish?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling logis?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling optimis?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling keras kepala?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling telaten?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling heboh?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang cocok jadi pengusaha?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling suka menunda?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling cepat akrab?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling teliti?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling jago karaoke?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling tahan pedas?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling gaptek?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling sporty?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling puitis?" },
+   { "who": "all", "text": "Tunjuk bersamaan: siapa yang paling bisa diandalkan saat darurat?" }
+  ],
+  "praise": [
+   { "who": "other",
+    "text": "Naik tangga! {other} memberi {me} tepuk tangan meriah." },
+   { "who": "other",
+    "text": "Naik tangga! {other} menyebut satu kelebihan {me}." },
+   { "who": "other",
+    "text": "Naik tangga! {other} memberi {me} gelar kehormatan." },
+   { "who": "other",
+    "text": "Naik tangga! {other} tos dengan {me} dan memujinya." },
+   { "who": "other",
+    "text": "Naik tangga! {other} menyebut momen saat {me} paling membantu." },
+   { "who": "other",
+    "text": "Naik tangga! {other} memuji gaya {me} hari ini." },
+   { "who": "other",
+    "text": "Naik tangga! {other} menyanyikan yel singkat untuk {me}." },
+   { "who": "other",
+    "text": "Naik tangga! {other} mengambilkan camilan untuk {me}." },
+   { "who": "other",
+    "text": "Naik tangga! {other} memberi {me} pidato penghargaan 10 detik." },
+   { "who": "other",
+    "text": "Naik tangga! {other} membungkuk hormat pada {me}." },
+   { "who": "other",
+    "text": "Naik tangga! {other} memuji {me} dengan pantun." },
+   { "who": "other",
+    "text": "Naik tangga! {other} mengacungkan dua jempol dan menyebut alasannya." },
+   { "who": "other",
+    "text": "Naik tangga! {other} memijat bahu {me} sebentar." },
+   { "who": "other",
+    "text": "Naik tangga! {other} memperkenalkan {me} seperti bintang tamu." },
+   { "who": "other",
+    "text": "Naik tangga! {other} menyebut hal yang ia pelajari dari {me}." },
+   { "who": "other",
+    "text": "Naik tangga! {other} membuat yel dari nama {me}." },
+   { "who": "other",
+    "text": "Naik tangga! {other} memberi hormat ala paskibra." },
+   { "who": "other",
+    "text": "Naik tangga! {other} menyebut sifat terbaik {me}." },
+   { "who": "other",
+    "text": "Naik tangga! {other} mengipasi {me} sebentar." },
+   { "who": "other",
+    "text": "Naik tangga! {other} mendoakan satu hal baik untuk {me}." },
+   { "who": "other",
+    "text": "Naik tangga! {other} menggambar piala untuk {me}." },
+   { "who": "other",
+    "text": "Naik tangga! {other} memuji tawa {me}." },
+   { "who": "other",
+    "text": "Naik tangga! {other} menyebut julukan keren untuk {me}." },
+   { "who": "other",
+    "text": "Naik tangga! {other} membukakan camilan untuk {me}." },
+   { "who": "other",
+    "text": "Naik tangga! {other} memberi salam hormat seperti raja." },
+   { "who": "other",
+    "text": "Naik tangga! {other} menyebut keahlian {me}." },
+   { "who": "other",
+    "text": "Naik tangga! {other} merapikan tempat duduk {me}." },
+   { "who": "other",
+    "text": "Naik tangga! {other} berterima kasih atas satu kebaikan {me}." },
+   { "who": "other",
+    "text": "Naik tangga! {other} meniupkan terompet mulut untuk {me}." },
+   { "who": "other",
+    "text": "Naik tangga! {other} menobatkan {me} sebagai juara giliran." }
+  ],
+  "oops": [
+   "{me} tergelincir! {me} menirukan suara hewan pilihan {other}.",
+   "{me} tergelincir! {me} bicara berpantun sampai giliran berikutnya.",
+   "{me} tergelincir! {me} melakukan 5 kali squat.",
+   "{me} tergelincir! {me} memuji {other} seperti penggemar berat.",
+   "{me} tergelincir! {me} berjalan ala model satu putaran.",
+   "{me} tergelincir! {me} menyanyikan lagu anak dengan gaya rock.",
+   "{me} tergelincir! {me} menceritakan lelucon. Kalau garing, ulangi.",
+   "{me} tergelincir! {me} menjadi pelayan {other} selama satu giliran.",
+   "{me} tergelincir! {me} berpose patung sampai giliran berikutnya.",
+   "{me} tergelincir! {me} mengucapkan abjad terbalik dari J ke A.",
+   "{me} tergelincir! {me} menyanyikan pengumuman kekalahannya.",
+   "{me} tergelincir! {me} berjalan jongkok tiga langkah.",
+   "{me} tergelincir! {me} menirukan bebek.",
+   "{me} tergelincir! {me} memakai ekspresi kaget sampai giliran berikutnya.",
+   "{me} tergelincir! {me} meminta maaf kepada meja.",
+   "{me} tergelincir! {me} mengucapkan pujian untuk semua pemain.",
+   "{me} tergelincir! {me} berdiri sampai giliran berikutnya.",
+   "{me} tergelincir! {me} menirukan iklan obat.",
+   "{me} tergelincir! {me} menceritakan hal memalukan yang ringan.",
+   "{me} tergelincir! {me} membuat pantun permintaan maaf.",
+   "{me} tergelincir! {me} menjawab semua hal dengan siap komandan satu giliran.",
+   "{me} tergelincir! {me} menari gaya robot.",
+   "{me} tergelincir! {me} memperagakan terpeleset slow motion.",
+   "{me} tergelincir! {me} menirukan alarm.",
+   "{me} tergelincir! {me} mengipasi {other} sebentar.",
+   "{me} tergelincir! {me} mengambilkan minum untuk semua.",
+   "{me} tergelincir! {me} merapikan kartu atau meja.",
+   "{me} tergelincir! {me} berbicara tanpa huruf R satu giliran.",
+   "{me} tergelincir! {me} memberi hormat pada {other}.",
+   "{me} tergelincir! {me} menirukan suara tokek." ] }
+};
 function drawCard(cat, owner, from) {
-  const set = isTeam() ? CARDS4 : CARDS, key = (isTeam() ? '4' : '2') + cat;
+  const vibe = role === 'local' && S.vibe, set = vibe ? LOCAL[vibe] : isTeam() ? CARDS4 : CARDS, key = (vibe || (isTeam() ? '4' : '2')) + cat;
   if (!decks[key] || !decks[key].length) decks[key] = shuffle(set[cat].map((_, i) => i));
   const raw = set[cat][decks[key].pop()], who = raw.who || 'me';
   const text = (raw.text || raw).replaceAll('{me}', nameOf(owner)).replaceAll('{other}', nameOf(rival(owner)))
@@ -1813,7 +2262,7 @@ function hostForce() {
 function hostReset() {
   const n = S.players.length, starter = S.winner === null ? 0 : rival(S.winner), on = S.players.map(p => p.on), seq = S.moveSeq, cseq = S.cardSeq, pseq = S.pickSeq, win = S.win;
   for (const k in decks) delete decks[k];   // kocok ulang seluruh kartu
-  S = newGame(S.players.map(p => p.name), starter, S.round + 1, win, S.players.map(p => p.av));
+  const vibe = S.vibe; S = newGame(S.players.map(p => p.name), starter, S.round + 1, win, S.players.map(p => p.av)); if (vibe) S.vibe = vibe;
   S.players.forEach((p, i) => { p.on = on[i]; });
   S.moveSeq = seq; S.cardSeq = cseq; S.pickSeq = pseq;
   publish();
@@ -1939,7 +2388,7 @@ function renderCard() {
   if (shownCardId !== c.id) {
     shownCardId = c.id; lastStage = '';
     const by = !joint ? nameOf(c.answer[0]) : c.answer.length === S.players.length ? 'semua pemain' : c.answer.map(nameOf).join(' & ');
-    $('#pc-cat').innerHTML = `${isTeam() ? CATNAME4[c.cat] : CATS[c.cat].name}<b>Dijawab ${esc(by)}</b>`;
+    $('#pc-cat').innerHTML = `${S.vibe === 'teman' && c.cat === 'naughty' ? 'Usil' : isTeam() && !S.vibe ? CATNAME4[c.cat] : CATS[c.cat].name}<b>Dijawab ${esc(by)}</b>`;
     $('#pc-stamp').textContent = CATS[c.cat].icon;
     $('#pc-text').textContent = c.text;
     $('#pc-input').value = '';
@@ -1965,7 +2414,7 @@ function renderCard() {
   $('#pc-said').innerHTML = open.map(i => `<div class="pc-said"><small>Jawaban ${esc(nameOf(i))}</small>${esc(c.said[i])}</div>`).join('');
 
   const who = role === 'local' ? nameOf(actor) : '', left = S.players[canAnswer ? actor : c.owner].skips;
-  $('#pc-ready').hidden = $('#pc-skip').hidden = $('#pc-media').hidden = !canAnswer;
+  $('#pc-ready').hidden = $('#pc-skip').hidden = !canAnswer; $('#pc-media').hidden = !canAnswer || role === 'local';
   $('#pc-approve').hidden = $('#pc-reject').hidden = !canJudge;
   $('#pc-skip').disabled = left < 1;
   $('#pc-skip').textContent = `Ganti kartu (${left})`;
@@ -2367,15 +2816,15 @@ function showReacts(open) { $('#reacts').hidden = !open; $('#btn-react').setAttr
 function startUI() {
   $('#room-code').textContent = roomCode;
   $('#btn-room').hidden = role === 'local';
-  $('#btn-react').hidden = $('#btn-chat').hidden = $('[data-do=chat]').hidden = role === 'local';
-  $('#actions').classList.toggle('local', role === 'local'); showReacts(false);
+  $('#btn-chat').hidden = $('[data-do=chat]').hidden = role === 'local';
+  $('#actions').classList.toggle('local', role === 'local'); showReacts(role === 'local'); $('#btn-react').hidden = false;
   lastNeed = ''; shownCardId = 0; shownWin = false;
   show('game'); buildBoard(); bg.enter();
 }
 function startLocal() {
   const n = Number($('input[name=lsize]:checked').value), names = [];
   for (let i = 1; i <= n; i++) names.push(uniqueName(cleanName($('#in-p' + i).value) || 'Pemain ' + i, names));
-  role = 'local'; me = null; S = newGame(names, 0, 1, $('input[name=lwin]:checked').value, localAvs); startUI(); saveSession(); ingest(S, true);
+  role = 'local'; me = null; S = newGame(names, 0, 1, $('input[name=lwin]:checked').value, localAvs); S.vibe = $('input[name=lvibe]:checked').value; startUI(); saveSession(); ingest(S, true);
 }
 /* keep = permainan bisa dilanjutkan lagi dari lobi */
 function leave(keep) {
