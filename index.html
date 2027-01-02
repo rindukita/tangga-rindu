@@ -1394,6 +1394,17 @@ const REWARDS4 = [
 ];
 const TEAMS = [{ name: 'Tim Mawar', icon: '🌹' }, { name: 'Tim Laut', icon: '🌊' }];
 
+const REWARDS_TEMAN = [
+  'Yang kalah mentraktir camilan atau minuman (yang murah meriah saja)',
+  'Yang kalah joget bersama dengan lagu pilihan pemenang',
+  'Yang kalah menyanyikan lagu kemenangan untuk pemenang',
+  'Pemenang memilih pose konyol yang harus ditiru semua yang kalah',
+  'Yang kalah jadi penyiar berita yang mengumumkan kehebatan pemenang',
+  'Yang kalah merapikan permainan dan mengambilkan minum',
+  'Pemenang memilih permainan atau kegiatan berikutnya',
+  'Yang kalah memakai julukan lucu pilihan pemenang sampai acara selesai',
+  'Yang kalah menirukan gaya pemenang sampai semua tertawa'
+];
 const REWARDS = [
   'Voice note pengantar tidur dengan suara paling lembut',
   '10 menit video call tanpa HP lain, hanya saling menatap',
@@ -2440,7 +2451,7 @@ function renderOver() {
     $('#win-title').textContent = `${four ? teamText(t) : nameOf(S.winner)} menang!`;
     const names = k => `${nameOf(2 * k)} & ${nameOf(2 * k + 1)}`;
     $('#win-hint').textContent = four ? `Hadiah untuk ${names(t)}. Pilih satu, ${names(1 - t)} wajib menurutinya:` : `Hadiah untuk ${nameOf(S.winner)}. Pilih satu, ${nameOf(rival(S.winner))} wajib menurutinya:`;
-    $('#win-list').innerHTML = shuffle((four ? REWARDS4 : REWARDS).slice()).slice(0, 3).map(r => `<li>${esc(r)}</li>`).join('');
+    $('#win-list').innerHTML = shuffle((role === 'local' && S.vibe === 'teman' ? REWARDS_TEMAN : four ? REWARDS4 : REWARDS).slice()).slice(0, 3).map(r => `<li>${esc(r)}</li>`).join('');
     snd.play('win'); confetti();
   }
 }
